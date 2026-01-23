@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静思博客 | 分享思考与创作</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            color: #3498db;
+            margin-right: 10px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-menu li {
+            margin-left: 30px;
+        }
+        
+        .nav-menu a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-menu a:hover {
+            color: #3498db;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #2c3e50;
+        }
+        
+        /* 主体内容 */
+        .main-content {
+            display: flex;
+            margin: 40px 0;
+            gap: 40px;
+        }
+        
+        /* 文章区域 */
+        .posts-section {
+            flex: 3;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            color: #2c3e50;
+        }
+        
+        .post-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .post-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        
+        .post-content {
+            padding: 25px;
+        }
+        
+        .post-title {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .post-title a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s;
+        }
+        
+        .post-title a:hover {
+            color: #3498db;
+        }
+        
+        .post-meta {
+            display: flex;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .post-meta span {
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .post-meta i {
+            margin-right: 5px;
+        }
+        
+        .post-excerpt {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .read-more {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .read-more:hover {
+            background-color: #2980b9;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            flex: 1;
+        }
+        
+        .sidebar-widget {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .widget-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: #2c3e50;
+        }
+        
+        .about-widget p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: #f1f1f1;
+            border-radius: 50%;
+            margin: 0 8px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background-color: #3498db;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .category-list {
+            list-style: none;
+        }
+        
+        .category-list li {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .category-list a {
+            text-decoration: none;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            transition: color 0.3s;
+        }
+        
+        .category-list a:hover {
+            color: #3498db;
+        }
+        
+        .category-list span {
+            background-color: #f1f1f1;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .recent-post {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .recent-post:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .recent-post-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 15px;
+        }
+        
+        .recent-post-title {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .recent-post-title a {
+            text-decoration: none;
+            color: #2c3e50;
+            transition: color 0.3s;
+        }
+        
+        .recent-post-title a:hover {
+            color: #3498db;
+        }
+        
+        .recent-post-date {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        /* 页脚 */
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 50px 0 20px;
+            margin-top: 40px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        .footer-widget {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-widget h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .footer-widget p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: #3498db;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid #34495e;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 15px 0;
+            }
+            
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            }
+            
+            .nav-menu.active {
+                display: flex;
+            }
+            
+            .nav-menu li {
+                margin: 10px 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .post-image {
+                height: 180px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .post-meta {
+                flex-direction: column;
+            }
+            
+            .post-meta span {
+                margin-bottom: 5px;
+            }
+            
+            .footer-widget {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">
+                    <i class="fas fa-pen-nib"></i>静思博客
+                </a>
+                
+                <div class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="#"><i class="fas fa-folder"></i> 分类</a></li>
+                    <li><a href="#"><i class="fas fa-tags"></i> 标签</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> 关于</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> 联系</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体内容 -->
+    <div class="container">
+        <div class="main-content">
+            <!-- 文章区域 -->
+            <section class="posts-section">
+                <h2 class="section-title">最新文章</h2>
+                
+                <!-- 文章1 -->
+                <article class="post-card">
+                    <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="人工智能的未来" class="post-image">
+                    <div class="post-content">
+                        <h3 class="post-title"><a href="#">人工智能的未来：机遇与挑战并存</a></h3>
+                        <div class="post-meta">
+                            <span><i class="far fa-calendar"></i> 2023年10月15日</span>
+                            <span><i class="far fa-folder"></i> 科技前沿</span>
+                            <span><i class="far fa-comments"></i> 24 条评论</span>
+                        </div>
+                        <p class="post-excerpt">人工智能技术正在以前所未有的速度发展，从ChatGPT到自动驾驶，AI正在改变我们的生活方式和工作模式。本文将探讨AI技术的最新进展、潜在应用以及随之而来的伦理和社会挑战。</p>
+                        <a href="#" class="read-more">阅读全文</a>
+                    </div>
+                </article>
+                
+                <!-- 文章2 -->
+                <article class="post-card">
+                    <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="远程工作" class="post-image">
+                    <div class="post-content">
+                        <h3 class="post-title"><a href="#">远程工作的艺术：如何在家高效工作</a></h3>
+                        <div class="post-meta">
+                            <span><i class="far fa-calendar"></i> 2023年10月8日</span>
+                            <span><i class="far fa-folder"></i> 工作生活</span>
+                            <span><i class="far fa-comments"></i> 18 条评论</span>
+                        </div>
+                        <p class="post-excerpt">随着远程办公的普及，如何在家保持高效工作成为了许多人面临的问题。本文将分享建立高效远程工作环境、时间管理技巧以及保持工作与生活平衡的实用策略。</p>
+                        <a href="#" class="read-more">阅读全文</a>
+                    </div>
+                </article>
+                
+                <!-- 文章3 -->
+                <article class="post-card">
+                    <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="健康饮食" class="post-image">
+                    <div class="post-content">
+                        <h3 class="post-title"><a href="#">健康饮食的科学：营养与美味的平衡</a></h3>
+                        <div class="post-meta">
+                            <span><i class="far fa-calendar"></i> 2023年9月28日</span>
+                            <span><i class="far fa-folder"></i> 健康生活</span>
+                            <span><i class="far fa-comments"></i> 32 条评论</span>
+                        </div>
+                        <p class="post-excerpt">健康饮食并不意味着放弃美味。本文将探索如何通过科学的营养搭配，制作既健康又美味的餐食，同时提供一周健康饮食计划示例和实用烹饪技巧。</p>
+                        <a href="#" class="read-more">阅读全文</a>
+                    </div>
+                </article>
+                
+                <!-- 文章4 -->
+                <article class="post-card">
+                    <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="可持续旅行" class="post-image">
+                    <div class="post-content">
+                        <h3 class="post-title"><a href="#">可持续旅行：探索世界的同时保护地球</a></h3>
+                        <div class="post-meta">
+                            <span><i class="far fa-calendar"></i> 2023年9月15日</span>
+                            <span><i class="far fa-folder"></i> 旅行探索</span>
+                            <span><i class="far fa-comments"></i> 15 条评论</span>
+                        </div>
+                        <p class="post-excerpt">在享受旅行的同时，我们如何减少对环境的影响？本文将介绍可持续旅行的理念，分享低碳出行、生态友好住宿和尊重当地文化的实用建议，让我们在探索世界的同时保护地球。</p>
+                        <a href="#" class="read-more">阅读全文</a>
+                    </div>
+                </article>
+            </section>
+            
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <!-- 关于我 -->
+                <div class="sidebar-widget about-widget">
+                    <h3 class="widget-title">关于博主</h3>
+                    <p>你好，我是静思，一名热爱写作和分享的程序员。在这里，我记录技术学习、生活感悟和旅行见闻。</p>
+                    <p>我相信知识应该被分享，思考值得被记录。</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-weibo"></i></a>
+                        <a href="#"><i class="fab fa-weixin"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <!-- 分类 -->
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">文章分类</h3>
+                    <ul class="category-list">
+                        <li><a href="#">科技前沿 <span>12</span></a></li>
+                        <li><a href="#">编程开发 <span>24</span></a></li>
+                        <li><a href="#">生活感悟 <span>18</span></a></li>
+                        <li><a href="#">旅行探索 <span>9</span></a></li>
+                        <li><a href="#">健康生活 <span>15</span></a></li>
+                        <li><a href="#">读书笔记 <span>7</span></a></li>
+                    </ul>
+                </div>
+                
+                <!-- 近期文章 -->
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">近期文章</h3>
+                    <div class="recent-post">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="数据可视化" class="recent-post-image">
+                        <div>
+                            <h4 class="recent-post-title"><a href="#">数据可视化的艺术与科学</a></h4>
+                            <p class="recent-post-date">2023年9月5日</p>
+                        </div>
+                    </div>
+                    <div class="recent-post">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="冥想" class="recent-post-image">
+                        <div>
+                            <h4 class="recent-post-title"><a href="#">每日冥想：减轻压力的简单方法</a></h4>
+                            <p class="recent-post-date">2023年8月22日</p>
+                        </div>
+                    </div>
+                    <div class="recent-post">
+                        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="创业" class="recent-post-image">
+                        <div>
+                            <h4 class="recent-post-title"><a href="#">从零开始：创业初期的关键决策</a></h4>
+                            <p class="recent-post-date">2023年8月10日</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-widget">
+                    <h3>关于静思博客</h3>
+                    <p>这里是一个分享知识、记录思考的地方。我们关注科技发展、生活美学和个人成长，希望通过文字传递有价值的信息和启发。</p>
+                </div>
+                
+                <div class="footer-widget">
+                    <h3>快速链接</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">首页</a></li>
+                        <li><a href="#">所有文章</a></li>
+                        <li><a href="#">关于我</a></li>
+                        <li><a href="#">联系我</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-widget">
+                    <h3>联系信息</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 北京市海淀区中关村</p>
+                    <p><i class="fas fa-envelope"></i> contact@jingsi.blog</p>
+                    <p><i class="fas fa-phone"></i> +86 138 0013 8000</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 静思博客. 保留所有权利.  Designed with <i class="fas fa-heart" style="color:#e74c3c;"></i></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const navMenu = document.getElementById('navMenu');
+            navMenu.classList.toggle('active');
+            
+            // 切换菜单图标
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('fa-bars')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // 点击文章卡片的效果
+        document.querySelectorAll('.post-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // 防止点击链接时触发卡片点击效果
+                if (e.target.tagName === 'A' || e.target.tagName === 'IMG') return;
+                
+                const link = this.querySelector('.post-title a');
+                if (link) {
+                    window.location.href = link.href;
+                }
+            });
+        });
+        
+        // 页面滚动效果
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+            } else {
+                header.style.boxShadow = '0 2px 15px rgba(0, 0, 0, 0.08)';
+            }
+        });
+    </script>
+</body>
+</html>
