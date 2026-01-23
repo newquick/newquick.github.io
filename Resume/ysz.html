@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历在线编辑器 - 自动提交到GitHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 700px;
+        }
+        
+        .editor-section {
+            flex: 3;
+            padding: 30px;
+            border-right: 1px solid #eee;
+        }
+        
+        .preview-section {
+            flex: 2;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .form-help {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .resume-preview {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .resume-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .resume-header h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h3 {
+            color: #444;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section-content {
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .experience-item, .education-item {
+            margin-bottom: 20px;
+        }
+        
+        .experience-item h4, .education-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .date-location {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+        
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-icon {
+            font-size: 1.2em;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .github-info {
+            background: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .github-info h4 {
+            color: #24292e;
+            margin-bottom: 10px;
+        }
+        
+        .github-info code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #e1e4e8;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .instruction-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0366d6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instruction-box h4 {
+            color: #0366d6;
+            margin-bottom: 10px;
+        }
+        
+        .markdown-hint {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .markdown-hint h5 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .markdown-hint pre {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .editor-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-file-alt"></i> 简历在线编辑器</h1>
+            <p>编辑简历，一键提交到GitHub仓库。实时预览，Markdown支持。</p>
+        </header>
+        
+        <div id="alertBox" class="alert" style="display: none;"></div>
+        
+        <div class="instruction-box">
+            <h4><i class="fas fa-info-circle"></i> 使用说明</h4>
+            <p>1. 填写简历信息，右侧实时预览</p>
+            <p>2. 点击"生成Markdown"可查看源代码</p>
+            <p>3. 点击"提交到GitHub"自动更新简历文件</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 编辑区域 -->
+            <div class="editor-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> 编辑简历</h2>
+                
+                <div class="github-info">
+                    <h4><i class="fab fa-github"></i> GitHub设置</h4>
+                    <p>简历将保存到: <code id="githubPath">resume/resume_zh.md</code></p>
+                    <p>分支: <code id="githubBranch">main</code></p>
+                </div>
+                
+                <form id="resumeForm">
+                    <div class="row">
+                        <div class="form-group">
+                            <label for="fullName"><i class="fas fa-user"></i> 姓名 *</label>
+                            <input type="text" id="fullName" class="form-control" placeholder="请输入您的姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobTitle"><i class="fas fa-briefcase"></i> 职位 *</label>
+                            <input type="text" id="jobTitle" class="form-control" placeholder="期望职位" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> 邮箱 *</label>
+                            <input type="email" id="email" class="form-control" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone"><i class="fas fa-phone"></i> 电话</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="手机号码">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="form-group">
+                            <label for="location"><i class="fas fa-map-marker-alt"></i> 所在地</label>
+                            <input type="text" id="location" class="form-control" placeholder="城市">
+                        </div>
+                        <div class="form-group">
+                            <label for="website"><i class="fas fa-globe"></i> 个人网站</label>
+                            <input type="url" id="website" class="form-control" placeholder="https://yourwebsite.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="github"><i class="fab fa-github"></i> GitHub</label>
+                        <input type="url" id="github" class="form-control" placeholder="https://github.com/username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="summary"><i class="fas fa-user-circle"></i> 个人简介 *</label>
+                        <textarea id="summary" class="form-control" placeholder="简单介绍自己..." rows="4" required></textarea>
+                        <div class="form-help">支持Markdown格式</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience"><i class="fas fa-briefcase"></i> 工作经历 *</label>
+                        <textarea id="experience" class="form-control" placeholder="例如：
+## 高级软件工程师
+**ABC公司** | 2020年1月 - 至今
+- 负责后端系统架构设计
+- 带领5人开发团队
+- 优化系统性能..." rows="6" required></textarea>
+                        <div class="form-help">每段经历用空行分隔，支持Markdown</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education"><i class="fas fa-graduation-cap"></i> 教育背景 *</label>
+                        <textarea id="education" class="form-control" placeholder="例如：
+## 计算机科学硕士
+**清华大学** | 2016年 - 2019年
+- 主修课程：数据结构、算法设计
+- GPA: 3.8/4.0" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills"><i class="fas fa-code"></i> 技能专长 *</label>
+                        <textarea id="skills" class="form-control" placeholder="例如：
+- **编程语言**: Python, JavaScript, Java
+- **框架**: Django, React, Spring Boot
+- **工具**: Git, Docker, AWS" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="projects"><i class="fas fa-project-diagram"></i> 项目经验</label>
+                        <textarea id="projects" class="form-control" placeholder="例如：
+## 在线简历系统
+**技术栈**: Python, Flask, GitHub API
+- 开发了简历在线编辑和自动提交系统
+- 实现了邮件自动处理流程" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="additionalInfo"><i class="fas fa-plus-circle"></i> 附加信息</label>
+                        <textarea id="additionalInfo" class="form-control" placeholder="证书、语言能力、兴趣爱好等..." rows="3"></textarea>
+                    </div>
+                </form>
+                
+                <div class="markdown-hint">
+                    <h5><i class="fas fa-code"></i> Markdown提示</h5>
+                    <pre>
+# 标题
+**粗体文本**
+*斜体文本*
+- 列表项
+[链接文字](URL)
+![图片描述](图片URL)</pre>
+                </div>
+            </div>
+            
+            <!-- 预览区域 -->
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-eye"></i> 实时预览</h2>
+                <div class="resume-preview" id="resumePreview">
+                    <!-- 预览内容将由JavaScript动态生成 -->
+                    <div class="resume-header">
+                        <h2>简历预览</h2>
+                        <p>填写左侧表单后，这里将显示您的简历效果</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f0f8ff; border-radius: 8px; border-left: 4px solid #4dabf7;">
+                    <h4 style="color: #1971c2; margin-bottom: 10px;"><i class="fas fa-sync-alt"></i> 自动保存</h4>
+                    <p style="color: #495057; font-size: 0.9em;">简历内容会自动保存到浏览器本地，刷新页面不会丢失数据。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-buttons">
+            <button type="button" class="btn btn-secondary" onclick="generateMarkdown()">
+                <i class="fas fa-code btn-icon"></i> 生成Markdown源码
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="loadSampleData()">
+                <i class="fas fa-magic btn-icon"></i> 加载示例数据
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="saveToLocal()">
+                <i class="fas fa-save btn-icon"></i> 保存到本地
+            </button>
+            <button type="button" class="btn btn-primary" onclick="submitToGitHub()">
+                <i class="fab fa-github btn-icon"></i> 提交到GitHub
+            </button>
+        </div>
+    </div>
+
+    <!-- Markdown源码模态框 -->
+    <div id="markdownModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 90%; max-width: 800px; max-height: 80%; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 30px rgba(0,0,0,0.3);">
+            <div style="background: #667eea; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0;"><i class="fas fa-code"></i> Markdown源码</h3>
+                <button onclick="closeMarkdownModal()" style="background: none; border: none; color: white; font-size: 1.5em; cursor: pointer;">×</button>
+            </div>
+            <div style="padding: 20px;">
+                <textarea id="markdownSource" style="width: 100%; height: 400px; padding: 15px; border: 1px solid #ddd; border-radius: 6px; font-family: 'Consolas', monospace; font-size: 14px; resize: vertical;"></textarea>
+                <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="copyMarkdown()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                        <i class="fas fa-copy"></i> 复制源码
+                    </button>
+                    <button onclick="closeMarkdownModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer;">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从本地存储加载数据
+        function loadFromLocalStorage() {
+            const fields = ['fullName', 'jobTitle', 'email', 'phone', 'location', 
+                          'website', 'github', 'summary', 'experience', 'education', 
+                          'skills', 'projects', 'additionalInfo'];
+            
+            fields.forEach(field => {
+                const savedValue = localStorage.getItem(`resume_${field}`);
+                if (savedValue) {
+                    const element = document.getElementById(field);
+                    if (element) {
+                        element.value = savedValue;
+                    }
+                }
+            });
+            
+            updatePreview();
+        }
+        
+        // 保存数据到本地存储
+        function saveToLocalStorage() {
+            const fields = ['fullName', 'jobTitle', 'email', 'phone', 'location', 
+                          'website', 'github', 'summary', 'experience', 'education', 
+                          'skills', 'projects', 'additionalInfo'];
+            
+            fields.forEach(field => {
+                const element = document.getElementById(field);
+                if (element) {
+                    localStorage.setItem(`resume_${field}`, element.value);
+                }
+            });
+            
+            showAlert('简历已自动保存到本地', 'success');
+        }
+        
+        // 手动保存到本地
+        function saveToLocal() {
+            const markdown = generateResumeMarkdown();
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            const fileName = `resume_${document.getElementById('fullName').value || 'my'}_${new Date().toISOString().slice(0,10)}.md`;
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showAlert('简历已保存为Markdown文件', 'success');
+        }
+        
+        // 生成Markdown格式的简历
+        function generateResumeMarkdown() {
+            const name = document.getElementById('fullName').value || '姓名';
+            const jobTitle = document.getElementById('jobTitle').value || '职位';
+            const email = document.getElementById('email').value || '';
+            const phone = document.getElementById('phone').value || '';
+            const location = document.getElementById('location').value || '';
+            const website = document.getElementById('website').value || '';
+            const github = document.getElementById('github').value || '';
+            const summary = document.getElementById('summary').value || '';
+            const experience = document.getElementById('experience').value || '';
+            const education = document.getElementById('education').value || '';
+            const skills = document.getElementById('skills').value || '';
+            const projects = document.getElementById('projects').value || '';
+            const additionalInfo = document.getElementById('additionalInfo').value || '';
+            
+            let markdown = `# ${name}\n`;
+            markdown += `## ${jobTitle}\n\n`;
+            
+            // 联系信息
+            markdown += `### 联系方式\n`;
+            if (email) markdown += `- **邮箱**: ${email}\n`;
+            if (phone) markdown += `- **电话**: ${phone}\n`;
+            if (location) markdown += `- **地址**: ${location}\n`;
+            if (website) markdown += `- **网站**: [${website}](${website})\n`;
+            if (github) markdown += `- **GitHub**: [${github}](${github})\n`;
+            markdown += '\n';
+            
+            // 个人简介
+            if (summary) {
+                markdown += `### 个人简介\n${summary}\n\n`;
+            }
+            
+            // 工作经历
+            if (experience) {
+                markdown += `### 工作经历\n${experience}\n\n`;
+            }
+            
+            // 教育背景
+            if (education) {
+                markdown += `### 教育背景\n${education}\n\n`;
+            }
+            
+            // 技能专长
+            if (skills) {
+                markdown += `### 技能专长\n${skills}\n\n`;
+            }
+            
+            // 项目经验
+            if (projects) {
+                markdown += `### 项目经验\n${projects}\n\n`;
+            }
+            
+            // 附加信息
+            if (additionalInfo) {
+                markdown += `### 附加信息\n${additionalInfo}\n`;
+            }
+            
+            // 添加时间戳
+            markdown += `\n---\n*最后更新: ${new Date().toLocaleString('zh-CN')}*\n`;
+            
+            return markdown;
+        }
+        
+        // 更新预览
+        function updatePreview() {
+            const markdown = generateResumeMarkdown();
+            
+            // 简单Markdown转换（实际项目中可以使用marked.js库）
+            let html = markdown
+                .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/^- (.+)$/gm, '<li>$1</li>')
+                .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>')
+                .replace(/\n/g, '<br>');
+            
+            // 将li标签包装在ul中
+            html = html.replace(/<li>(.+?)<\/li>/g, '<ul><li>$1</li></ul>')
+                       .replace(/<\/ul>\s*<br>\s*<ul>/g, '');
+            
+            document.getElementById('resumePreview').innerHTML = html;
+        }
+        
+        // 显示Markdown源码模态框
+        function generateMarkdown() {
+            const markdown = generateResumeMarkdown();
+            document.getElementById('markdownSource').value = markdown;
+            document.getElementById('markdownModal').style.display = 'flex';
+        }
+        
+        // 关闭Markdown模态框
+        function closeMarkdownModal() {
+            document.getElementById('markdownModal').style.display = 'none';
+        }
+        
+        // 复制Markdown源码
+        function copyMarkdown() {
+            const textarea = document.getElementById('markdownSource');
+            textarea.select();
+            document.execCommand('copy');
+            showAlert('Markdown源码已复制到剪贴板', 'success');
+        }
+        
+        // 加载示例数据
+        function loadSampleData() {
+            document.getElementById('fullName').value = '张三';
+            document.getElementById('jobTitle').value = '全栈开发工程师';
+            document.getElementById('email').value = 'zhangsan@example.com';
+            document.getElementById('phone').value = '138-0000-0000';
+            document.getElementById('location').value = '北京';
+            document.getElementById('website').value = 'https://zhangsan.dev';
+            document.getElementById('github').value = 'https://github.com/zhangsan';
+            document.getElementById('summary').value = '5年全栈开发经验，精通Python和JavaScript，有大规模分布式系统设计经验。热衷于开源技术，对代码质量和用户体验有极高要求。';
+            document.getElementById('experience').value = '## 高级全栈工程师\n**字节跳动** | 2021年3月 - 至今\n- 负责核心业务系统的架构设计和开发\n- 领导5人前端团队，提升开发效率30%\n- 重构系统架构，提高系统稳定性\n\n## 后端开发工程师\n**阿里巴巴** | 2019年7月 - 2021年2月\n- 参与电商平台后端开发\n- 优化数据库查询，提升性能50%\n- 开发微服务架构，实现系统解耦';
+            document.getElementById('education').value = '## 计算机科学与技术硕士\n**清华大学** | 2017年9月 - 2020年6月\n- 研究方向：人工智能与机器学习\n- GPA: 3.8/4.0，获得优秀毕业生称号\n\n## 软件工程学士\n**北京大学** | 2013年9月 - 2017年6月\n- 主修课程：数据结构、算法、操作系统\n- 获得国家奖学金';
+            document.getElementById('skills').value = '- **编程语言**: Python, JavaScript, Java, Go\n- **前端框架**: React, Vue.js, TypeScript\n- **后端框架**: Django, Flask, Spring Boot\n- **数据库**: MySQL, PostgreSQL, Redis, MongoDB\n- **云服务**: AWS, Docker, Kubernetes\n- **工具**: Git, Jenkins, JIRA, Figma';
+            document.getElementById('projects').value = '## 智能简历系统\n**技术栈**: Python, Flask, React, GitHub API\n- 开发了在线简历编辑和自动提交系统\n- 实现了基于邮件的自动化工作流\n- 系统日处理简历超过1000份\n\n## 电商推荐系统\n**技术栈**: Python, TensorFlow, Redis\n- 开发了基于深度学习的推荐算法\n- 提升用户点击率25%\n- 申请了2项相关专利';
+            document.getElementById('additionalInfo').value = '- **语言能力**: 英语（流利，TOEFL 105），日语（日常对话）\n- **证书**: AWS解决方案架构师，PMP项目管理\n- **兴趣爱好**: 开源贡献，技术写作，登山';
+            
+            saveToLocalStorage();
+            updatePreview();
+            showAlert('示例数据已加载', 'success');
+        }
+        
+        // 提交到GitHub
+        async function submitToGitHub() {
+            // 验证表单
+            if (!validateForm()) {
+                showAlert('请填写所有必填字段（标*）', 'error');
+                return;
+            }
+            
+            const submitBtn = document.querySelector('.btn-primary');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 提交中...';
+                submitBtn.disabled = true;
+                
+                // 生成简历数据
+                const resumeData = {
+                    fullName: document.getElementById('fullName').value,
+                    jobTitle: document.getElementById('jobTitle').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value || '',
+                    location: document.getElementById('location').value || '',
+                    website: document.getElementById('website').value || '',
+                    github: document.getElementById('github').value || '',
+                    summary: document.getElementById('summary').value,
+                    experience: document.getElementById('experience').value,
+                    education: document.getElementById('education').value,
+                    skills: document.getElementById('skills').value,
+                    projects: document.getElementById('projects').value || '',
+                    additionalInfo: document.getElementById('additionalInfo').value || '',
+                    timestamp: new Date().toISOString(),
+                    ip: await getClientIP()
+                };
+                
+                // 发送到后端
+                const response = await fetch('/api/submit-resume', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(resumeData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`简历提交成功！邮件已发送。预计1-5分钟内更新GitHub。`, 'success');
+                    
+                    // 保存提交记录
+                    saveSubmissionRecord(resumeData, result);
+                    
+                    // 可选：跳转到GitHub页面
+                    if (result.github_url) {
+                        setTimeout(() => {
+                            if (confirm('提交成功！是否查看GitHub上的简历？')) {
+                                window.open(result.github_url, '_blank');
+                            }
+                        }, 2000);
+                    }
+                } else {
+                    showAlert(`提交失败: ${result.message}`, 'error');
+                }
+                
+            } catch (error) {
+                console.error('提交错误:', error);
+                showAlert('提交失败，请检查网络连接或稍后重试', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+        
+        // 验证表单
+        function validateForm() {
+            const requiredFields = ['fullName', 'jobTitle', 'email', 'summary', 'experience', 'education', 'skills'];
+            
+            for (const fieldId of requiredFields) {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    field.focus();
+                    return false;
+                }
+            }
+            
+            // 验证邮箱格式
+            const email = document.getElementById('email').value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showAlert('请输入有效的邮箱地址', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // 获取客户端IP
+        async function getClientIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch {
+                return 'unknown';
+            }
+        }
+        
+        // 保存提交记录
+        function saveSubmissionRecord(resumeData, result) {
+            const submissions = JSON.parse(localStorage.getItem('resume_submissions') || '[]');
+            submissions.unshift({
+                timestamp: new Date().toISOString(),
+                name: resumeData.fullName,
+                email: resumeData.email,
+                result: result,
+                data: {
+                    jobTitle: resumeData.jobTitle,
+                    summary: resumeData.summary.substring(0, 100) + '...'
+                }
+            });
+            
+            // 只保留最近10条记录
+            if (submissions.length > 10) {
+                submissions.pop();
+            }
+            
+            localStorage.setItem('resume_submissions', JSON.stringify(submissions));
+        }
+        
+        // 显示提示消息
+        function showAlert(message, type = 'info') {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            // 自动隐藏
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载本地数据
+            loadFromLocalStorage();
+            
+            // 绑定输入事件
+            const inputs = document.querySelectorAll('#resumeForm input, #resumeForm textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    saveToLocalStorage();
+                    updatePreview();
+                });
+            });
+            
+            // 初始预览
+            updatePreview();
+            
+            // 检查提交历史
+            const submissions = JSON.parse(localStorage.getItem('resume_submissions') || '[]');
+            if (submissions.length > 0) {
+                const lastSubmit = submissions[0];
+                const lastDate = new Date(lastSubmit.timestamp).toLocaleString('zh-CN');
+                showAlert(`上次提交时间: ${lastDate} (${lastSubmit.name})`, 'info');
+            }
+        });
+        
+        // 防止表单意外提交
+        document.getElementById('resumeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitToGitHub();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主日单张管理系统 - 优化版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        h1 {
+            color: #2c5e8c;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background-color: #2c5e8c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #1d4168;
+        }
+        
+        .btn-print {
+            background-color: #4a7ba6;
+        }
+        
+        .btn-edit {
+            background-color: #8c5e2c;
+        }
+        
+        .btn-save {
+            background-color: #2c8c5e;
+        }
+        
+        .btn-reset {
+            background-color: #8c2c2c;
+        }
+        
+        .btn-history {
+            background-color: #8c5e2c;
+        }
+        
+        .btn-word {
+            background-color: #2c8c8c;
+        }
+        
+        .btn-front {
+            background-color: #2c5e8c;
+        }
+        
+        .btn-back {
+            background-color: #5e2c8c;
+        }
+        
+        .color-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 10px;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #ddd;
+            transition: transform 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .view-controls {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+        
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 20px;
+        }
+        
+        .date-selector input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .template-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        /* A4横向尺寸 - 正面6版面 */
+        .a4-landscape-front {
+            width: 297mm;
+            height: 210mm;
+            background-color: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        /* A4横向尺寸 - 背面3版面 */
+        .a4-landscape-back {
+            width: 297mm;
+            height: 210mm;
+            background-color: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            margin: 20px auto 0;
+        }
+        
+        /* 正面6版面布局 */
+        .front-six-panels {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+        
+        /* 背面三折布局 - 真正的Word分栏模式 */
+        .back-three-panels {
+            height: 100%;
+            width: 100%;
+            padding: 8mm 6mm;
+            position: relative;
+            /* 使用CSS columns实现真正的分栏 */
+            columns: 3;
+            column-gap: 6mm; /* 添加列间距 */
+            column-fill: auto;
+            column-width: auto;
+            /* 确保内容不会超出容器 */
+            overflow: hidden;
+        }
+        
+        /* 背面列样式 */
+        .back-column {
+            width: 100%;
+            height: auto;
+            min-height: 100%;
+            padding: 0;
+            margin: 0;
+            line-height: 1.6;
+            font-size: 14px;
+            text-align: justify;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            word-break: break-word;
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
+            /* 防止内容溢出 */
+            overflow: visible;
+        }
+        
+        /* 正面每个版面宽度（6等分） */
+        .front-panel {
+            width: 16.666%; /* 6等分 */
+            height: 100%;
+            padding: 8mm 6mm;
+            border-right: 1px dashed #ccc;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .front-panel:last-child {
+            border-right: none;
+        }
+        
+        /* 面板编号标记 */
+        .panel-number {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(44, 94, 140, 0.1);
+            color: #2c5e8c;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+        
+        .back .panel-number {
+            background-color: rgba(94, 44, 140, 0.1);
+            color: #5e2c8c;
+        }
+        
+        /* 内容样式 */
+        .panel-content {
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .panel-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .panel-content::-webkit-scrollbar-thumb {
+            background-color: rgba(44, 94, 140, 0.3);
+            border-radius: 3px;
+        }
+        
+        /* 封面样式 */
+        .front-panel.cover {
+            text-align: center;
+        }
+        
+        .front-panel .church-name {
+            font-size: 20px;
+            color: #2c5e8c;
+            margin-bottom: 6mm;
+            font-weight: bold;
+        }
+        
+        .front-panel .worship-title {
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 6mm;
+            color: #2c5e8c;
+        }
+        
+        .front-panel .date-theme {
+            text-align: center;
+            margin-bottom: 8mm;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .front-panel .scripture {
+            font-style: italic;
+            text-align: center;
+            margin: 6mm auto;
+            padding: 8px 12px;
+            background-color: rgba(44, 94, 140, 0.05);
+            border-left: 3px solid #2c5e8c;
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 90%;
+        }
+        
+        /* 崇拜程序标题样式 - 调整为与本周诗歌一致 */
+        .worship-program-title {
+            font-size: 16px;
+            color: #2c5e8c;
+            text-align: center;
+            margin: 6mm 0 4mm;
+            padding-bottom: 2px;
+            border-bottom: 2px solid;
+            font-weight: bold;
+        }
+        
+        /* 封面崇拜程序样式 */
+        .cover-worship-order {
+            margin-top: 4mm;
+        }
+        
+        .cover-order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2.5mm;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .cover-order-name {
+            font-weight: 500;
+            color: #2c5e8c;
+        }
+        
+        .cover-order-time {
+            color: #777;
+            font-size: 12px;
+        }
+        
+        .cover-welcome {
+            margin-top: 6mm;
+            font-size: 12px;
+            color: #777;
+            line-height: 1.6;
+        }
+        
+        /* 其他版面样式 */
+        .section-title {
+            font-size: 16px;
+            color: #2c5e8c;
+            margin-bottom: 4mm;
+            padding-bottom: 2px;
+            border-bottom: 2px solid;
+            font-weight: bold;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3mm;
+            padding-bottom: 2mm;
+            border-bottom: 1px dotted #ddd;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .order-name {
+            font-weight: 500;
+        }
+        
+        .order-time {
+            color: #777;
+            font-size: 12px;
+        }
+        
+        .sermon-info {
+            margin-bottom: 4mm;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .sermon-title {
+            font-size: 16px;
+            margin-bottom: 2mm;
+            color: #2c5e8c;
+            line-height: 1.5;
+        }
+        
+        .sermon-outline {
+            padding-left: 4mm;
+            margin-bottom: 4mm;
+            font-size: 13px;
+        }
+        
+        .sermon-outline li {
+            margin-bottom: 2mm;
+            line-height: 1.5;
+        }
+        
+        /* 大纲小提纲样式 */
+        .sermon-outline-sub {
+            padding-left: 15px;
+            margin-top: 1mm;
+            margin-bottom: 1mm;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        .sermon-outline-sub li {
+            margin-bottom: 1mm;
+            line-height: 1.4;
+        }
+        
+        .church-activity {
+            margin-bottom: 3mm;
+            padding-bottom: 2mm;
+            border-bottom: 1px dotted #ddd;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 1mm;
+            color: #2c5e8c;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .prayer-item {
+            margin-bottom: 1mm;
+            padding-left: 2mm;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .verse-card {
+            background-color: rgba(44, 94, 140, 0.08);
+            padding: 6mm 4mm;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 4mm;
+            border-left: 4px solid #2c5e8c;
+            font-size: 13px;
+        }
+        
+        .verse-text {
+            font-size: 15px;
+            font-style: italic;
+            margin-bottom: 2mm;
+            line-height: 1.5;
+        }
+        
+        .verse-ref {
+            text-align: right;
+            font-weight: 500;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .church-contact {
+            margin-top: 4mm;
+            font-size: 12px;
+        }
+        
+        .contact-item {
+            margin-bottom: 1mm;
+            display: flex;
+            align-items: center;
+            line-height: 1.5;
+        }
+        
+        .contact-icon {
+            width: 16px;
+            margin-right: 6px;
+            color: #2c5e8c;
+        }
+        
+        /* 背面完整内容区域 */
+        .back-full-content {
+            width: 100%;
+            height: auto;
+            min-height: 100%;
+            padding: 0;
+            margin: 0;
+            line-height: 1.6;
+            font-size: 14px;
+            text-align: justify;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            word-break: break-word;
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
+            column-span: none;
+            /* 防止内容溢出 */
+            overflow: visible;
+            /* 确保内容可以分到各列 */
+            column-fill: auto;
+        }
+        
+        /* 背面标题区域 */
+        .back-header {
+            column-span: all;
+            -webkit-column-span: all;
+            text-align: center;
+            margin-bottom: 8mm;
+            padding-bottom: 3mm;
+            border-bottom: 2px solid #5e2c8c;
+            break-after: avoid;
+        }
+        
+        .back-main-title {
+            font-size: 24px;
+            color: #5e2c8c;
+            margin-bottom: 4mm;
+        }
+        
+        .back-sub-title {
+            font-size: 20px;
+            color: #5e2c8c;
+            margin-bottom: 6mm;
+        }
+        
+        /* 背面段落样式 */
+        .back-paragraph {
+            margin-bottom: 3mm;
+            text-indent: 2em;
+            line-height: 1.6;
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
+            orphans: 2;
+            widows: 2;
+        }
+        
+        /* 背面章节标题 - 在新列开始 */
+        .back-section-title {
+            font-size: 16px;
+            color: #5e2c8c;
+            margin-bottom: 4mm;
+            padding-bottom: 2px;
+            border-bottom: 2px solid #5e2c8c;
+            font-weight: bold;
+            break-before: always;
+            margin-top: 4mm;
+        }
+        
+        /* 自动调整字体大小的类 */
+        .auto-font-size {
+            transition: font-size 0.3s ease;
+        }
+        
+        .font-small {
+            font-size: 13px !important;
+            line-height: 1.5 !important;
+        }
+        
+        .font-smaller {
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+        }
+        
+        .font-smallest {
+            font-size: 11px !important;
+            line-height: 1.3 !important;
+        }
+        
+        /* 编辑模式样式 */
+        .edit-mode .editable {
+            border: 1px dashed #4a7ba6;
+            padding: 2px;
+            min-height: 20px;
+            width: 100%;
+            display: block;
+        }
+        
+        .edit-mode .editable:focus {
+            outline: 2px solid #4a7ba6;
+            background-color: #f9fbff;
+        }
+        
+        /* 折叠线 - 颜色加深 */
+        .fold-lines-front {
+            position: absolute;
+            top: 0;
+            left: 16.666%;
+            width: 1px;
+            height: 100%;
+            border-left: 2px dashed #ff6600; /* 颜色加深为橙色 */
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .fold-lines-front:nth-child(2) { left: 33.333%; }
+        .fold-lines-front:nth-child(3) { left: 50%; }
+        .fold-lines-front:nth-child(4) { left: 66.666%; }
+        .fold-lines-front:nth-child(5) { left: 83.333%; }
+        
+        /* 背面折叠线 */
+        .fold-lines-back {
+            position: absolute;
+            top: 0;
+            left: 33.333%;
+            width: 1px;
+            height: 100%;
+            border-left: 2px dashed #ff6600;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .fold-lines-back:nth-child(2) { left: 66.666%; }
+        
+        .fold-note {
+            position: absolute;
+            top: 50%;
+            left: 16.666%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            background-color: rgba(255, 102, 0, 0.9); /* 与折叠线颜色匹配 */
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 11;
+            pointer-events: none;
+        }
+        
+        .fold-note:nth-child(6) { left: 33.333%; }
+        .fold-note:nth-child(7) { left: 50%; }
+        .fold-note:nth-child(8) { left: 66.666%; }
+        .fold-note:nth-child(9) { left: 83.333%; }
+        
+        /* 背面折叠线标记 */
+        .back-fold-note {
+            position: absolute;
+            top: 50%;
+            left: 33.333%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            background-color: rgba(255, 102, 0, 0.9);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 11;
+            pointer-events: none;
+        }
+        
+        .back-fold-note:nth-child(3) { left: 66.666%; }
+        
+        .template-note {
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+            width: 100%;
+            max-width: 1200px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        /* 历史记录面板 */
+        .history-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .history-content {
+            background-color: white;
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2c5e8c;
+        }
+        
+        .history-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .history-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .history-date {
+            font-weight: bold;
+            color: #2c5e8c;
+            margin-bottom: 5px;
+        }
+        
+        .history-theme {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .close-history {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .close-history:hover {
+            color: #333;
+        }
+        
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .btn-load {
+            background-color: #2c8c5e;
+        }
+        
+        .btn-delete {
+            background-color: #8c2c2c;
+        }
+        
+        .template-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        /* 登录面板 */
+        .login-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .login-content {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            margin: 100px auto;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: 2px solid #2c5e8c;
+            border-color: #2c5e8c;
+        }
+        
+        .login-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .login-error {
+            color: #ff3333;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+        
+        /* 修改密码面板 */
+        .change-password-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .change-password-content {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            margin: 100px auto;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        /* Word导出进度条 */
+        .export-progress {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 3000;
+            text-align: center;
+            width: 300px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #2c8c5e;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            margin-top: 10px;
+            color: #666;
+        }
+        
+        /* 屏幕显示样式 */
+        .front, .back {
+            display: none;
+        }
+        
+        .front.active, .back.active {
+            display: block;
+        }
+        
+        @media screen and (max-width: 1300px) {
+            .a4-landscape-front, .a4-landscape-back {
+                transform: scale(0.7);
+            }
+        }
+        
+        @media screen and (max-width: 900px) {
+            .a4-landscape-front, .a4-landscape-back {
+                transform: scale(0.5);
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .color-1 { background-color: #2c5e8c; } /* 深蓝 */
+        .color-2 { background-color: #5e2c8c; } /* 紫色 */
+        .color-3 { background-color: #2c8c5e; } /* 绿色 */
+        .color-4 { background-color: #8c5e2c; } /* 棕色 */
+        .color-5 { background-color: #8c2c5e; } /* 玫红 */
+        
+        .theme-color-1 { color: #2c5e8c; border-color: #2c5e8c; }
+        .theme-color-2 { color: #5e2c8c; border-color: #5e2c8c; }
+        .theme-color-3 { color: #2c8c5e; border-color: #2c8c5e; }
+        .theme-color-4 { color: #8c5e2c; border-color: #8c5e2c; }
+        .theme-color-5 { color: #8c2c5e; border-color: #8c2c5e; }
+        
+        .bg-color-1 { background-color: rgba(44, 94, 140, 0.05); }
+        .bg-color-2 { background-color: rgba(94, 44, 140, 0.05); }
+        .bg-color-3 { background-color: rgba(44, 140, 94, 0.05); }
+        .bg-color-4 { background-color: rgba(140, 94, 44, 0.05); }
+        .bg-color-5 { background-color: rgba(140, 44, 94, 0.05); }
+        
+        /* 新增：思考问题样式 */
+        .question-item {
+            margin-bottom: 2mm;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        /* 新增：读经计划样式 */
+        .bible-plan-item {
+            margin-bottom: 1mm;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        /* 新增：今日金句样式 */
+        .daily-verse {
+            margin-top: 4mm;
+            background-color: rgba(44, 94, 140, 0.08);
+            padding: 4mm;
+            border-radius: 4px;
+            border-left: 4px solid #2c5e8c;
+            font-size: 13px;
+        }
+        
+        .daily-verse-text {
+            font-style: italic;
+            margin-bottom: 2mm;
+            text-align: center;
+        }
+        
+        .daily-verse-ref {
+            text-align: right;
+            font-weight: 500;
+            color: #2c5e8c;
+        }
+        
+        /* 背面附加模块样式 */
+        .back-reflection-section {
+            margin-bottom: 4mm;
+            break-inside: avoid;
+        }
+        
+        .back-reflection-item {
+            margin-bottom: 2mm;
+            font-size: 13px;
+            line-height: 1.5;
+            text-indent: 0;
+        }
+        
+        /* 新增：合并后的文本框样式 */
+        .merged-reflection-content,
+        .merged-question-content {
+            margin-bottom: 4mm;
+            font-size: 13px;
+            line-height: 1.5;
+            text-indent: 0;
+            padding: 3mm;
+            background-color: rgba(94, 44, 140, 0.03);
+            border-radius: 3px;
+            border-left: 3px solid #5e2c8c;
+            break-inside: avoid;
+        }
+        
+        /* 新增：背面第一折标题模块 - 类似正面"本周诗歌"样式 */
+        .back-first-section-title {
+            font-size: 16px;
+            color: #5e2c8c;
+            margin-bottom: 4mm;
+            padding-bottom: 2px;
+            border-bottom: 2px solid #5e2c8c;
+            font-weight: bold;
+            text-align: center;
+            break-after: avoid;
+        }
+        
+        /* 新增：背面末尾标题模块 */
+        .back-end-section-title {
+            font-size: 16px;
+            color: #5e2c8c;
+            margin-bottom: 4mm;
+            padding-bottom: 2px;
+            border-bottom: 2px solid #5e2c8c;
+            font-weight: bold;
+            text-align: center;
+            break-before: always;
+            margin-top: 6mm;
+        }
+        
+        /* 新增：背面末尾文本框 */
+        .back-end-textbox {
+            margin-bottom: 4mm;
+            font-size: 13px;
+            line-height: 1.5;
+            text-indent: 0;
+            padding: 4mm;
+            background-color: rgba(94, 44, 140, 0.05);
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            break-inside: avoid;
+            min-height: 30mm;
+        }
+        
+        /* 新增：可拖动文本框样式 */
+        .draggable-textbox {
+            position: absolute;
+            z-index: 20;
+            cursor: move;
+            border: 1px solid #5e2c8c;
+            border-radius: 4px;
+            background-color: rgba(94, 44, 140, 0.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 8px;
+            min-width: 120px;
+            min-height: 80px;
+            resize: both;
+            overflow: hidden;
+        }
+        
+        .draggable-textbox:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #8c5e2c;
+        }
+        
+        .draggable-textbox.dragging {
+            opacity: 0.8;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        
+        .textbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(94, 44, 140, 0.1);
+            padding: 4px 8px;
+            margin: -8px -8px 8px -8px;
+            border-radius: 4px 4px 0 0;
+            cursor: move;
+            border-bottom: 1px solid #5e2c8c;
+        }
+        
+        .textbox-title {
+            font-weight: bold;
+            font-size: 12px;
+            color: #5e2c8c;
+            user-select: none;
+        }
+        
+        .textbox-close {
+            background: none;
+            border: none;
+            color: #8c2c2c;
+            font-size: 14px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            padding: 0;
+        }
+        
+        .textbox-close:hover {
+            background-color: rgba(140, 44, 44, 0.1);
+        }
+        
+        .textbox-content {
+            font-size: 13px;
+            line-height: 1.5;
+            width: 100%;
+            height: calc(100% - 30px);
+            border: none;
+            background: transparent;
+            resize: none;
+            outline: none;
+            overflow: auto;
+        }
+        
+        .textbox-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .textbox-content::-webkit-scrollbar-thumb {
+            background-color: rgba(94, 44, 140, 0.3);
+            border-radius: 2px;
+        }
+        
+        /* 新增：添加文本框按钮 */
+        .btn-add-textbox {
+            background-color: #5e2c8c;
+            margin-left: 10px;
+        }
+        
+        /* 打印样式 - 使用最简单的方法 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .print-section, .print-section * {
+                visibility: visible;
+            }
+            
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+            }
+            
+            /* 设置页面为横向A4 */
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            
+            /* 正面页面 */
+            .print-front-page {
+                width: 297mm;
+                height: 210mm;
+                page-break-after: always;
+                position: relative;
+            }
+            
+            /* 背面页面 */
+            .print-back-page {
+                width: 297mm;
+                height: 210mm;
+                page-break-before: always;
+                position: relative;
+            }
+            
+            /* 正面六列布局 */
+            .print-front-panels {
+                display: flex;
+                height: 100%;
+                width: 100%;
+            }
+            
+            .print-front-panel {
+                width: 16.666%;
+                height: 100%;
+                padding: 8mm 6mm;
+                border-right: 1px solid #ccc;
+                box-sizing: border-box;
+                font-size: 12pt;
+            }
+            
+            .print-front-panel:last-child {
+                border-right: none;
+            }
+            
+            /* 背面三栏布局 */
+            .print-back-content {
+                columns: 3;
+                column-gap: 6mm;
+                height: 194mm;
+                width: 285mm;
+                padding: 8mm 6mm;
+                box-sizing: border-box;
+                font-size: 12pt;
+                line-height: 1.6;
+            }
+            
+            /* 折叠线 */
+            .print-fold-line {
+                position: absolute;
+                top: 0;
+                height: 100%;
+                border-left: 1px dashed #999;
+                z-index: 10;
+            }
+            
+            .print-front-page .print-fold-line:nth-child(1) { left: 16.666%; }
+            .print-front-page .print-fold-line:nth-child(2) { left: 33.333%; }
+            .print-front-page .print-fold-line:nth-child(3) { left: 50%; }
+            .print-front-page .print-fold-line:nth-child(4) { left: 66.666%; }
+            .print-front-page .print-fold-line:nth-child(5) { left: 83.333%; }
+            
+            .print-back-page .print-fold-line:nth-child(1) { left: 33.333%; }
+            .print-back-page .print-fold-line:nth-child(2) { left: 66.666%; }
+            
+            /* 样式重置为打印样式 */
+            .print-section {
+                font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+                color: #000;
+                background: white;
+            }
+            
+            .print-church-name {
+                font-size: 22pt;
+                color: #2c5e8c;
+                margin-bottom: 8mm;
+                font-weight: bold;
+                text-align: center;
+            }
+            
+            .print-worship-title {
+                font-size: 28pt;
+                text-align: center;
+                margin-bottom: 8mm;
+                color: #2c5e8c;
+                font-weight: bold;
+            }
+            
+            .print-date-theme {
+                text-align: center;
+                margin-bottom: 10mm;
+                font-size: 14pt;
+                line-height: 1.6;
+            }
+            
+            .print-scripture {
+                font-style: italic;
+                text-align: center;
+                margin: 8mm auto;
+                padding: 10px 15px;
+                background-color: rgba(44, 94, 140, 0.05);
+                border-left: 4px solid #2c5e8c;
+                font-size: 13pt;
+                line-height: 1.6;
+                max-width: 90%;
+            }
+            
+            .print-worship-program-title {
+                font-size: 16pt;
+                color: #2c5e8c;
+                text-align: center;
+                margin: 8mm 0 6mm;
+                padding-bottom: 3px;
+                border-bottom: 3px solid #2c5e8c;
+                font-weight: bold;
+            }
+            
+            .print-cover-order-item {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 3mm;
+                font-size: 12pt;
+                line-height: 1.5;
+            }
+            
+            .print-cover-order-name {
+                font-weight: 500;
+                color: #2c5e8c;
+            }
+            
+            .print-cover-order-time {
+                color: #777;
+                font-size: 11pt;
+            }
+            
+            .print-section-title {
+                font-size: 16pt;
+                color: #2c5e8c;
+                margin-bottom: 6mm;
+                padding-bottom: 3px;
+                border-bottom: 3px solid #2c5e8c;
+                font-weight: bold;
+            }
+            
+            .print-sermon-title {
+                font-size: 16pt;
+                margin-bottom: 3mm;
+                color: #2c5e8c;
+                line-height: 1.5;
+                font-weight: bold;
+            }
+            
+            .print-sermon-outline {
+                padding-left: 6mm;
+                margin-bottom: 6mm;
+                font-size: 12pt;
+            }
+            
+            .print-sermon-outline li {
+                margin-bottom: 3mm;
+                line-height: 1.5;
+            }
+            
+            .print-sermon-outline-sub {
+                padding-left: 20px;
+                margin-top: 2mm;
+                margin-bottom: 2mm;
+                font-size: 11pt;
+                color: #555;
+            }
+            
+            .print-question-item {
+                margin-bottom: 3mm;
+                font-size: 12pt;
+                line-height: 1.5;
+            }
+            
+            .print-bible-plan-item {
+                margin-bottom: 2mm;
+                font-size: 12pt;
+                line-height: 1.4;
+            }
+            
+            .print-church-contact {
+                margin-top: 6mm;
+                font-size: 11pt;
+            }
+            
+            .print-contact-item {
+                margin-bottom: 2mm;
+                display: flex;
+                align-items: center;
+                line-height: 1.5;
+            }
+            
+            .print-contact-icon {
+                width: 14px;
+                margin-right: 8px;
+                color: #2c5e8c;
+            }
+            
+            /* 背面打印样式 */
+            .print-back-main-title {
+                column-span: all;
+                -webkit-column-span: all;
+                font-size: 26pt;
+                color: #5e2c8c;
+                margin-bottom: 6mm;
+                font-weight: bold;
+                text-align: center;
+            }
+            
+            .print-back-sub-title {
+                column-span: all;
+                -webkit-column-span: all;
+                font-size: 22pt;
+                color: #5e2c8c;
+                margin-bottom: 8mm;
+                font-weight: bold;
+                text-align: center;
+            }
+            
+            .print-back-paragraph {
+                margin-bottom: 4mm;
+                text-indent: 2em;
+                line-height: 1.6;
+                break-inside: avoid;
+                -webkit-column-break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            
+            .print-back-section-title {
+                font-size: 16pt;
+                color: #5e2c8c;
+                margin-bottom: 6mm;
+                padding-bottom: 3px;
+                border-bottom: 3px solid #5e2c8c;
+                font-weight: bold;
+                break-before: always;
+                margin-top: 6mm;
+            }
+            
+            .print-merged-reflection-content,
+            .print-merged-question-content {
+                margin-bottom: 6mm;
+                font-size: 12pt;
+                line-height: 1.5;
+                text-indent: 0;
+                padding: 4mm;
+                background-color: rgba(94, 44, 140, 0.03);
+                border-radius: 4px;
+                border-left: 4px solid #5e2c8c;
+                break-inside: avoid;
+            }
+            
+            /* 新增：背面第一折标题打印样式 */
+            .print-back-first-section-title {
+                font-size: 16pt;
+                color: #5e2c8c;
+                margin-bottom: 6mm;
+                padding-bottom: 3px;
+                border-bottom: 3px solid #5e2c8c;
+                font-weight: bold;
+                text-align: center;
+                break-after: avoid;
+            }
+            
+            /* 新增：背面末尾标题打印样式 */
+            .print-back-end-section-title {
+                font-size: 16pt;
+                color: #5e2c8c;
+                margin-bottom: 6mm;
+                padding-bottom: 3px;
+                border-bottom: 3px solid #5e2c8c;
+                font-weight: bold;
+                text-align: center;
+                break-before: always;
+                margin-top: 8mm;
+            }
+            
+            /* 新增：背面末尾文本框打印样式 */
+            .print-back-end-textbox {
+                margin-bottom: 6mm;
+                font-size: 12pt;
+                line-height: 1.5;
+                text-indent: 0;
+                padding: 4mm;
+                background-color: rgba(94, 44, 140, 0.05);
+                border-radius: 4px;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+                min-height: 30mm;
+            }
+            
+            /* 新增：可拖动文本框打印样式 */
+            .print-draggable-textbox {
+                position: absolute !important;
+                z-index: 20;
+                border: 1px solid #5e2c8c;
+                border-radius: 4px;
+                background-color: rgba(94, 44, 140, 0.05);
+                padding: 6pt;
+                font-size: 11pt;
+                line-height: 1.4;
+            }
+            
+            .print-textbox-title {
+                font-weight: bold;
+                font-size: 10pt;
+                color: #5e2c8c;
+                margin-bottom: 2mm;
+                padding-bottom: 1mm;
+                border-bottom: 1px solid #5e2c8c;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录面板 -->
+    <div class="login-panel" id="loginPanel">
+        <div class="login-content">
+            <div class="login-header">
+                <h2>主日单张管理系统</h2>
+                <p>请输入密码登录</p>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="login-actions">
+                    <button type="submit" class="btn" style="background-color: #2c5e8c;">登录</button>
+                    <button type="button" class="btn" id="changePasswordBtn" style="background-color: #8c5e2c;">修改密码</button>
+                </div>
+                <div class="login-error" id="loginError"></div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 修改密码面板 -->
+    <div class="change-password-panel" id="changePasswordPanel">
+        <div class="change-password-content">
+            <div class="login-header">
+                <h2>修改密码</h2>
+                <p>请输入当前密码和新密码</p>
+            </div>
+            <form class="login-form" id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">当前密码</label>
+                    <input type="password" id="currentPassword" name="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">新密码</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">确认新密码</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <div class="login-actions">
+                    <button type="submit" class="btn" style="background-color: #2c8c5e;">确认修改</button>
+                    <button type="button" class="btn" id="cancelChangePassword" style="background-color: #8c2c2c;">取消</button>
+                </div>
+                <div class="login-error" id="passwordChangeError"></div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Word导出进度条 -->
+    <div class="export-progress" id="exportProgress">
+        <h3>正在导出Word文档</h3>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">准备中...</div>
+    </div>
+    
+    <!-- 主界面 -->
+    <div class="header" id="mainHeader" style="display: none;">
+        <h1>主日单张管理系统</h1>
+        <p class="subtitle">正面6版面三折 + 背面3版面三折 | 自动保存 | 历史记录查询 | Word导出 | 可拖动文本框</p>
+    </div>
+    
+    <div class="controls" id="mainControls" style="display: none;">
+        <div class="date-selector">
+            <label for="bulletinDate">主日日期：</label>
+            <input type="date" id="bulletinDate">
+            <button class="btn" id="loadDate">加载该日期</button>
+        </div>
+        
+        <button class="btn btn-edit" id="toggleEdit">编辑模式</button>
+        <button class="btn btn-save" id="saveBtn">保存内容</button>
+        <button class="btn btn-word" id="exportWord">导出Word</button>
+        <button class="btn btn-print" id="printBtn">打印单张</button>
+        <button class="btn btn-history" id="historyBtn">历史记录</button>
+        
+        <div class="view-controls">
+            <button class="btn btn-front" id="viewFront">查看正面</button>
+            <button class="btn btn-back" id="viewBack">查看背面</button>
+        </div>
+        
+        <div class="color-selector">
+            <span>主题颜色：</span>
+            <div class="color-option color-1" data-color="1"></div>
+            <div class="color-option color-2" data-color="2"></div>
+            <div class="color-option color-3" data-color="3"></div>
+            <div class="color-option color-4" data-color="4"></div>
+            <div class="color-option color-5" data-color="5"></div>
+        </div>
+        
+        <button class="btn btn-add-textbox" id="addTextboxBtn">添加文本框</button>
+        
+        <button class="btn" id="logoutBtn" style="background-color: #8c2c2c; margin-left: 10px;">退出登录</button>
+    </div>
+    
+    <!-- 屏幕显示区域 -->
+    <div class="template-container" id="templateContainer" style="display: none;">
+        <div class="template-wrapper">
+            <!-- 正面：6个版面在一页上 -->
+            <div class="template-note">
+                <strong>正面（6个版面）</strong> - 打印后沿虚线折叠，版面1为封面，版面6为封底
+            </div>
+            
+            <!-- 正面：6版面 -->
+            <div class="a4-landscape-front front active" id="frontTemplate">
+                <!-- 折叠线标记 - 颜色加深 -->
+                <div class="fold-lines-front"></div>
+                <div class="fold-lines-front"></div>
+                <div class="fold-lines-front"></div>
+                <div class="fold-lines-front"></div>
+                <div class="fold-lines-front"></div>
+                
+                <div class="fold-note">折叠线</div>
+                <div class="fold-note">折叠线</div>
+                <div class="fold-note">折叠线</div>
+                <div class="fold-note">折叠线</div>
+                <div class="fold-note">折叠线</div>
+                
+                <div class="front-six-panels">
+                    <!-- 版面1: 封面 + 崇拜程序 -->
+                    <div class="front-panel cover" id="panel1">
+                        <div class="panel-number">1</div>
+                        <div class="panel-content">
+                            <div class="church-name editable" contenteditable="false" data-id="churchName">恩典基督教会</div>
+                            <div class="worship-title editable theme-color" contenteditable="false" data-id="worshipTitle">主日崇拜</div>
+                            <div class="date-theme">
+                                <div class="editable" contenteditable="false">日期：<span id="currentDate" data-id="currentDate">2023年10月15日</span></div>
+                                <div class="editable" contenteditable="false">主题：<span id="sermonTheme" data-id="sermonTheme">在爱中建立自己</span></div>
+                            </div>
+                            <div class="scripture editable bg-color" contenteditable="false" data-id="coverScripture">
+                                "所以，你们要在爱中建立自己，在至圣的真道上造就自己，在圣灵里祷告。" (犹大书 1:20)
+                            </div>
+                            
+                            <!-- 崇拜程序标题 -->
+                            <div class="worship-program-title editable theme-color" contenteditable="false" data-id="worshipProgramTitle">崇拜程序</div>
+                            
+                            <!-- 封面中的崇拜程序 -->
+                            <div class="cover-worship-order">
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order1">宣召</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time1">10:00</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order2">赞美敬拜</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time2">10:05</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order3">祷告</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time3">10:25</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order4">读经</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time4">10:30</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order5">证道</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time5">10:35</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order6">回应诗</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time6">11:25</div>
+                                </div>
+                                <div class="cover-order-item">
+                                    <div class="cover-order-name editable" contenteditable="false" data-id="order7">祝福/差遣</div>
+                                    <div class="cover-order-time editable" contenteditable="false" data-id="time7">11:30</div>
+                                </div>
+                            </div>
+                            
+                            <div class="cover-welcome">
+                                <div class="editable" contenteditable="false" data-id="welcomeMessage">欢迎参加我们的主日崇拜</div>
+                                <div class="editable" contenteditable="false" data-id="blessingMessage" style="margin-top: 2mm;">愿主赐福与你</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 版面2: 本周诗歌、证道信息、大纲（第2折） -->
+                    <div class="front-panel" id="panel2">
+                        <div class="panel-number">2</div>
+                        <div class="panel-content">
+                            <div class="section-title theme-color">本周诗歌</div>
+                            <div class="editable" contenteditable="false" data-id="hymn1" style="margin-bottom: 2mm; font-size: 13px;">1. 你真伟大</div>
+                            <div class="editable" contenteditable="false" data-id="hymn2" style="margin-bottom: 2mm; font-size: 13px;">2. 奇异恩典</div>
+                            <div class="editable" contenteditable="false" data-id="hymn3" style="margin-bottom: 4mm; font-size: 13px;">3. 爱，我愿意</div>
+                            
+                            <div class="section-title theme-color">证道信息</div>
+                            <div class="sermon-info">
+                                <div class="editable" contenteditable="false" data-id="preacher"><strong>讲员：</strong>张牧师</div>
+                                <div class="sermon-title editable theme-color" contenteditable="false" data-id="sermonTitle">在爱中建立自己</div>
+                                <div class="editable" contenteditable="false" data-id="sermonScripture"><strong>经文：</strong>犹大书 1:20-21</div>
+                            </div>
+                            
+                            <div class="section-title theme-color">大纲</div>
+                            <ol class="sermon-outline editable" contenteditable="false" data-id="sermonOutline">
+                                <li>在爱中建立自己的意义
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub1">
+                                        <li>爱是基督教的标志</li>
+                                        <li>在爱中成长的重要性</li>
+                                        <li>爱与被爱的平衡</li>
+                                    </ol>
+                                </li>
+                                <li>在至圣的真道上造就自己
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub2">
+                                        <li>真道的基础地位</li>
+                                        <li>持续学习的重要性</li>
+                                        <li>真理与实践的结合</li>
+                                    </ol>
+                                </li>
+                                <li>在圣灵里祷告的重要性
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub3">
+                                        <li>祷告与灵命的关系</li>
+                                        <li>圣灵引导的祷告</li>
+                                        <li>祷告的实际操练</li>
+                                    </ol>
+                                </li>
+                                <li>保守自己在神的爱中
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub4">
+                                        <li>神的爱永不改变</li>
+                                        <li>持守在爱中的秘诀</li>
+                                        <li>爱的见证与分享</li>
+                                    </ol>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <!-- 版面3: 大纲（续）+ 思考问题（第3折） -->
+                    <div class="front-panel" id="panel3">
+                        <div class="panel-number">3</div>
+                        <div class="panel-content">
+                            <div class="section-title theme-color">大纲（续）</div>
+                            <ol class="sermon-outline editable" contenteditable="false" data-id="sermonOutline2" start="5">
+                                <li>在爱中实践的具体方式
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub5">
+                                        <li>彼此饶恕的重要性</li>
+                                        <li>互相担当重担</li>
+                                        <li>用爱心说诚实话</li>
+                                    </ol>
+                                </li>
+                                <li>持续成长的灵命操练
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub6">
+                                        <li>每日读经与默想</li>
+                                        <li>持续不断的祷告</li>
+                                        <li>团契生活的参与</li>
+                                    </ol>
+                                </li>
+                                <li>成为世上的光与盐
+                                    <ol class="sermon-outline-sub editable" contenteditable="false" data-id="outlineSub7">
+                                        <li>在家庭中的见证</li>
+                                        <li>在职场上的影响力</li>
+                                        <li>在社区里的服事</li>
+                                    </ol>
+                                </li>
+                            </ol>
+                            
+                            <div class="section-title theme-color">思考问题</div>
+                            <div class="question-item editable" contenteditable="false" data-id="question1">1. 我如何在日常生活中实践彼此相爱？具体有哪些可以实行的方式？</div>
+                            <div class="question-item editable" contenteditable="false" data-id="question2">2. 我有哪些属灵操练可以帮助我在真道上成长？如何持续坚持这些操练？</div>
+                            <div class="question-item editable" contenteditable="false" data-id="question3">3. 本周我可以为谁祷告并表达基督的爱？具体如何表达？</div>
+                            <div class="question-item editable" contenteditable="false" data-id="question4">4. 我的生命在哪些方面可以成为周围人的"光"和"盐"？</div>
+                            <div class="question-item editable" contenteditable="false" data-id="question5">5. 我需要在哪方面更多地操练"在圣灵里祷告"？</div>
+                            
+                            <!-- 新增：今日金句模块 -->
+                            <div class="section-title theme-color">今日金句</div>
+                            <div class="daily-verse bg-color editable" contenteditable="false" data-id="dailyVerseContent">
+                                <div class="daily-verse-text editable" contenteditable="false" data-id="dailyVerseText">"神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。"</div>
+                                <div class="daily-verse-ref editable" contenteditable="false" data-id="dailyVerseRef">——约翰福音 3:16</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 版面4: 代祷事项 + 教会动态（第4折） -->
+                    <div class="front-panel" id="panel4">
+                        <div class="panel-number">4</div>
+                        <div class="panel-content">
+                            <div class="section-title theme-color">代祷事项</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer1">1. 为身体软弱的弟兄姐妹祷告，求神医治与安慰</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer2">2. 为教会福音事工祷告，求神开启更多传福音的机会</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer3">3. 为世界和平与疫情结束祷告，求神怜悯这地</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer4">4. 为牧者同工祷告，求神赐下智慧和力量</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer5">5. 为教会青少年事工祷告，求神兴起新一代的领袖</div>
+                            <div class="prayer-item editable" contenteditable="false" data-id="prayer6" style="margin-bottom: 6mm;">6. 为慕道友和初信者祷告，求神坚固他们的信心</div>
+                            
+                            <div class="section-title theme-color">教会动态</div>
+                            
+                            <div class="church-activity">
+                                <div class="activity-title editable theme-color" contenteditable="false" data-id="activityTitle">本周活动</div>
+                                <div class="editable" contenteditable="false" data-id="activity1">周二晚 7:30 - 祷告会 (线上)</div>
+                                <div class="editable" contenteditable="false" data-id="activity2">周三晚 7:30 - 青年团契</div>
+                                <div class="editable" contenteditable="false" data-id="activity3">周五晚 7:30 - 家庭小组</div>
+                                <div class="editable" contenteditable="false" data-id="activity4">周六上午 9:00 - 服事同工会</div>
+                            </div>
+                            
+                            <div class="church-activity">
+                                <div class="activity-title editable theme-color" contenteditable="false" data-id="noticeTitle">特别通知</div>
+                                <div class="editable" contenteditable="false" data-id="noticeContent" style="margin-bottom: 4mm;">下周日将举行洗礼仪式，请受洗的弟兄姐妹于周六参加预备会。</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 版面5: 每日读经计划、灵修默想、奉献报告（第5折） -->
+                    <div class="front-panel" id="panel5">
+                        <div class="panel-number">5</div>
+                        <div class="panel-content">
+                            <div class="section-title theme-color">每日读经计划</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan1">周一：犹大书 1:1-10 - 保守在神的爱中</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan2">周二：犹大书 1:11-16 - 警戒假师傅的危险</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan3">周三：犹大书 1:17-25 - 在至圣的真道上造就自己</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan4">周四：以弗所书 4:1-16 - 在爱中建立基督的身体</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan5">周五：以弗所书 4:17-32 - 穿上新人，活出新生命</div>
+                            <div class="bible-plan-item editable" contenteditable="false" data-id="biblePlan6" style="margin-bottom: 6mm;">周六：以弗所书 5:1-21 - 在爱中效法神，行事为人像光明的子女</div>
+                            
+                            <div class="section-title theme-color">灵修默想</div>
+                            <div class="editable" contenteditable="false" data-id="devotionThought" style="margin-bottom: 3mm; font-size: 13px; line-height: 1.5;">
+                                当我们每天花时间亲近神，阅读祂的话语并向祂祷告时，我们的生命就会在爱中被建立。这不仅仅是宗教仪式，而是与永生神建立亲密关系。当我们持续在神的话语中扎根，我们的生命就会结出圣灵的果子，成为周围人的祝福。
+                            </div>
+                            
+                            <!-- 奉献报告 -->
+                            <div class="section-title theme-color">奉献报告</div>
+                            <div class="church-activity">
+                                <div class="editable" contenteditable="false" data-id="offeringAmount">上周奉献总额：¥8,650元</div>
+                                <div class="editable" contenteditable="false" data-id="offeringUsage">用于：场地租金 ¥3,500 | 事工支持 ¥2,000 | 慈善 ¥3,150</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 版面6: 教会信息、同工团队、欢迎新朋友（第6折） -->
+                    <div class="front-panel" id="panel6">
+                        <div class="panel-number">6</div>
+                        <div class="panel-content">
+                            <div class="section-title theme-color">教会信息</div>
+                            <div class="church-contact">
+                                <div class="contact-item">
+                                    <i class="fas fa-map-marker-alt contact-icon"></i>
+                                    <div class="editable" contenteditable="false" data-id="churchAddress">地址：XX市XX区平安路123号恩典大厦5楼</div>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-phone contact-icon"></i>
+                                    <div class="editable" contenteditable="false" data-id="churchPhone">电话：(010) 1234-5678 | 手机：138-0013-8000</div>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-envelope contact-icon"></i>
+                                    <div class="editable" contenteditable="false" data-id="churchEmail">邮箱：contact@gracechurch.com</div>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-globe contact-icon"></i>
+                                    <div class="editable" contenteditable="false" data-id="churchWebsite">网站：www.gracechurch.com</div>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fab fa-weixin contact-icon"></i>
+                                    <div class="editable" contenteditable="false" data-id="churchWechat">微信公众号：恩典基督教会</div>
+                                </div>
+                            </div>
+                            
+                            <div class="section-title theme-color" style="margin-top: 6mm;">同工团队</div>
+                            <div class="editable" contenteditable="false" data-id="staff1">主任牧师：张牧师 (牧养、教导)</div>
+                            <div class="editable" contenteditable="false" data-id="staff2">助理牧师：李传道 (青年事工、关怀)</div>
+                            <div class="editable" contenteditable="false" data-id="staff3">敬拜带领：王姐妹 (敬拜、音乐事工)</div>
+                            <div class="editable" contenteditable="false" data-id="staff4">儿童事工：陈姐妹 (儿童主日学)</div>
+                            <div class="editable" contenteditable="false" data-id="staff5">行政同工：刘弟兄 (行政、接待)</div>
+                            
+                            <div class="section-title theme-color" style="margin-top: 6mm;">欢迎新朋友</div>
+                            <div class="editable bg-color" contenteditable="false" data-id="welcomeNew" style="padding: 4px; border-radius: 3px; font-size: 12px; line-height: 1.5;">
+                                欢迎第一次来到我们当中的朋友！崇拜结束后请到接待处，我们有礼物送给您，并希望认识您。如果您有任何需要或问题，欢迎随时联系我们的同工。愿神赐福您，让我们在主里彼此建立，一同成长。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 背面：灵修小故事三折格式 -->
+            <div class="template-note">
+                <strong>背面（灵修小故事三折格式）</strong> - 单编辑区，内容自动分栏到三折，超出自动缩小字体
+            </div>
+            
+            <!-- 背面：真正的Word分栏布局 -->
+            <div class="a4-landscape-back back" id="backTemplate">
+                <!-- 折叠线标记 -->
+                <div class="fold-lines-back"></div>
+                <div class="fold-lines-back"></div>
+                <div class="back-fold-note">折叠线</div>
+                <div class="back-fold-note">折叠线</div>
+                
+                <!-- 使用真正的CSS columns实现分栏 -->
+                <div class="back-three-panels" id="backContentColumns">
+                    <!-- 背面内容（单个编辑区域，自动分栏） -->
+                    <div class="back-full-content editable auto-font-size" contenteditable="false" data-id="backFullContent" id="backFullContent">
+                        <!-- 第一列 -->
+                        <div class="back-column">
+                            <!-- 新增：背面第一折标题模块 - 类似正面"本周诗歌"样式 -->
+                            <div class="back-first-section-title editable theme-color" contenteditable="false" data-id="backFirstSectionTitle">灵修小故事</div>
+                          
+                            <div class="panel-content">
+                            <div class="section-title theme-color">灵修小故事</div>
+
+                            <div class="back-header">
+                                <div class="back-main-title editable" contenteditable="false" data-id="devotionTitle">盲人的灯笼</div>
+                                <div class="back-sub-title editable" contenteditable="false" data-id="storyTitle">——在爱中建立，也在爱中照亮</div>
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph1">
+                                有一个盲人，晚上出门时总是提着一盏灯笼。路人看见了觉得很奇怪，就问他："你眼睛看不见，为什么要提灯笼呢？这不是多此一举吗？"
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph2">
+                                盲人回答说："我提灯笼不是为自己照路，而是为了让别人看见我。这样他们就不会在黑暗中撞倒我了。我虽然看不见光，但我的灯笼可以为别人带来光明，也保护了我自己。"
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph3">
+                                路人听了恍然大悟，感叹道："原来你是为别人点灯，也为自己铺路啊！"
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph4">
+                                这个简单的故事蕴含着深刻的属灵真理。我们蒙神拯救，不是只为自己的灵魂得救，更是要成为世上的光，照亮他人通往救恩的道路。当我们愿意为别人付出，关爱他人时，实际上也是在建立自己的属灵生命，使自己的信仰道路更加稳固。
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph5">
+                                耶稣说："你们是世上的光。城造在山上，是不能隐藏的。人点灯，不放在斗底下，是放在灯台上，就照亮一家的人。你们的光也当这样照在人前，叫他们看见你们的好行为，便将荣耀归给你们在天上的父。" (马太福音 5:14-16)
+                            </div>
+                        </div>
+                        
+                        <!-- 第二列 -->
+                        <div class="back-column">
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph6">
+                                在我们的信仰旅程中，我们常常专注于自己的属灵成长和个人得救，却忽略了神呼召我们成为"世上的光"的使命。就像那个盲人，虽然自己看不见，却愿意提着灯笼为他人照亮道路。
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph7">
+                                真正的基督徒生命不仅是个人的敬虔操练，更是对周围世界的积极影响。当我们活出基督的爱，我们就成为他人认识神的窗口。我们的善行、我们的言语、我们的态度，都可能成为他人生命中的"灯笼"，指引他们走向真理的光。
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph8">
+                                在教会历史中，许多伟大的圣徒都活出了这样的见证。他们不仅自己与神建立亲密关系，更是将神的爱传递给周围的人。特蕾莎修女在加尔各答的贫民窟中服务，德蕾莎修女曾说："我们做的不是伟大的事，而是用伟大的爱做小事。"这正是"盲人提灯笼"精神的体现——虽然我们每个人都有限制和不足，但我们仍然可以成为他人的祝福。
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph9">
+                                在忙碌的生活中，我们是否还记得自己蒙召成为"世上的光"？我们是否常常专注于自己的需要和成长，而忽略了周围人的需要？盲人的灯笼提醒我们，真正的信仰不仅关乎个人得救，更关乎我们如何成为他人的祝福。当我们愿意为他人"提灯笼"时，我们不仅照亮了他们的道路，也使自己的生命在服事中更加丰盛。
+                            </div>
+                        </div>
+                        
+                        <!-- 第三列 -->
+                        <div class="back-column">
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph10">
+                                我们每个人都有独特的方式可以为他人"提灯笼"。有些人通过言语鼓励，有些人通过实际行动帮助，有些人通过默默祷告支持。无论方式如何，关键是我们愿意将神的爱分享出去。当我们这样做时，我们不仅祝福了他人，也使自己的灵命得到成长和坚固。
+                            </div>
+                            
+                            <div class="back-paragraph editable" contenteditable="false" data-id="backParagraph11">
+                                信仰不是孤立的存在，而是在关系中活出的见证。正如盲人的灯笼不仅保护了自己，也为他人带来了光明，我们的信仰生活也应该如此——既建立自己，也照亮他人。愿我们都成为这样的"提灯笼者"，在黑暗的世界中反射神的光，带领更多的人认识这位又真又活的神。
+                            </div>
+                            
+                            <!-- 修改后的默想与反思 -->
+                            <div class="back-section-title editable" contenteditable="false" data-id="reflectionTitle">默想与反思</div>
+                            <div class="merged-reflection-content editable" contenteditable="false" data-id="mergedReflection">
+                                请在此处输入默想与反思的内容...
+                            </div>
+                            
+                            <!-- 修改后的思考问题 -->
+                            <div class="back-section-title editable" contenteditable="false" data-id="backQuestionTitle">思考问题</div>
+                            <div class="merged-question-content editable" contenteditable="false" data-id="mergedQuestion">
+                                请在此处输入思考问题的内容...
+                            </div>
+                            
+                            <!-- 新增：背面末尾标题模块 -->
+                            <div class="back-end-section-title editable theme-color" contenteditable="false" data-id="backEndSectionTitle">本周实践</div>
+                            
+                            <!-- 新增：背面末尾文本框 -->
+                            <div class="back-end-textbox editable" contenteditable="false" data-id="backEndTextbox">
+                                请在此处输入本周实践的具体内容和行动计划...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 打印区域（隐藏，只在打印时显示） -->
+    <div class="print-section" id="printSection" style="display: none;">
+        <!-- 正面页面 -->
+        <div class="print-front-page">
+            <div class="print-fold-line"></div>
+            <div class="print-fold-line"></div>
+            <div class="print-fold-line"></div>
+            <div class="print-fold-line"></div>
+            <div class="print-fold-line"></div>
+            
+            <div class="print-front-panels" id="printFrontPanels">
+                <!-- 正面内容将由JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 背面页面 -->
+        <div class="print-back-page">
+            <div class="print-fold-line"></div>
+            <div class="print-fold-line"></div>
+            
+            <div class="print-back-content" id="printBackContent">
+                <!-- 背面内容将由JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 历史记录面板 -->
+    <div class="history-panel" id="historyPanel">
+        <div class="history-content">
+            <div class="history-header">
+                <h2>历史单张记录</h2>
+                <button class="close-history" id="closeHistory">&times;</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 安全密码管理系统
+        const SecurityManager = {
+            STORAGE_KEY: 'church_bulletin_password',
+            SALT: 'church_bulletin_system_2023',
+            
+            // 哈希函数
+            hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return this.SALT + hash.toString(16) + this.SALT;
+            },
+            
+            // 初始化密码
+            initPassword() {
+                const hashedPassword = localStorage.getItem(this.STORAGE_KEY);
+                if (!hashedPassword) {
+                    const defaultPassword = this.hashPassword('admin123');
+                    localStorage.setItem(this.STORAGE_KEY, defaultPassword);
+                }
+            },
+            
+            // 验证密码
+            verifyPassword(password) {
+                const storedHash = localStorage.getItem(this.STORAGE_KEY);
+                const inputHash = this.hashPassword(password);
+                return storedHash === inputHash;
+            },
+            
+            // 修改密码
+            changePassword(currentPassword, newPassword) {
+                if (!this.verifyPassword(currentPassword)) {
+                    return { success: false, message: '当前密码错误' };
+                }
+                
+                if (newPassword.length < 6) {
+                    return { success: false, message: '新密码至少需要6位' };
+                }
+                
+                const newHash = this.hashPassword(newPassword);
+                localStorage.setItem(this.STORAGE_KEY, newHash);
+                return { success: true, message: '密码修改成功' };
+            }
+        };
+        
+        // 数据管理对象
+        const BulletinManager = {
+            STORAGE_KEY: 'church_bulletin_data',
+            CURRENT_BULLETIN_KEY: 'current_bulletin',
+            DRAGGABLE_TEXTBOXES_KEY: 'draggable_textboxes',
+            
+            // 获取所有历史记录
+            getAllHistory() {
+                const data = localStorage.getItem(this.STORAGE_KEY);
+                return data ? JSON.parse(data) : {};
+            },
+            
+            // 保存单张
+            saveBulletin(date, bulletinData) {
+                const history = this.getAllHistory();
+                
+                const saveData = {
+                    themeColor: bulletinData.themeColor,
+                    front: bulletinData.front,
+                    back: bulletinData.back,
+                    date: bulletinData.date,
+                    saveTime: new Date().toISOString(),
+                    draggableTextboxes: bulletinData.draggableTextboxes || []
+                };
+                
+                history[date] = saveData;
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(history));
+                
+                localStorage.setItem(this.CURRENT_BULLETIN_KEY, JSON.stringify({
+                    date,
+                    data: bulletinData
+                }));
+            },
+            
+            // 加载单张
+            loadBulletin(date) {
+                const history = this.getAllHistory();
+                const bulletinData = history[date] || null;
+                
+                if (bulletinData) {
+                    return {
+                        themeColor: bulletinData.themeColor,
+                        front: bulletinData.front,
+                        back: bulletinData.back,
+                        date: bulletinData.date,
+                        draggableTextboxes: bulletinData.draggableTextboxes || []
+                    };
+                }
+                return null;
+            },
+            
+            // 删除单张
+            deleteBulletin(date) {
+                const history = this.getAllHistory();
+                if (history[date]) {
+                    delete history[date];
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(history));
+                    return true;
+                }
+                return false;
+            },
+            
+            // 获取当前编辑的单张
+            getCurrentBulletin() {
+                const data = localStorage.getItem(this.CURRENT_BULLETIN_KEY);
+                return data ? JSON.parse(data) : null;
+            },
+            
+            // 获取历史记录列表
+            getHistoryList() {
+                const history = this.getAllHistory();
+                return Object.entries(history)
+                    .sort((a, b) => new Date(b[0]) - new Date(a[0]))
+                    .map(([date, data]) => ({
+                        date,
+                        theme: data.front?.sermonTheme || '未设置主题',
+                        preacher: data.front?.preacher || '未设置讲员',
+                        saveTime: data.saveTime
+                    }));
+            },
+            
+            // 保存可拖动文本框数据
+            saveDraggableTextboxes(textboxes) {
+                localStorage.setItem(this.DRAGGABLE_TEXTBOXES_KEY, JSON.stringify(textboxes));
+            },
+            
+            // 加载可拖动文本框数据
+            loadDraggableTextboxes() {
+                const data = localStorage.getItem(this.DRAGGABLE_TEXTBOXES_KEY);
+                return data ? JSON.parse(data) : [];
+            }
+        };
+        
+        // 页面元素
+        const currentDateInput = document.getElementById('bulletinDate');
+        const editables = document.querySelectorAll('.editable');
+        let currentThemeColor = 1;
+        let isEditMode = false;
+        let isLoggedIn = false;
+        let draggableTextboxes = [];
+        let currentDraggedElement = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        
+        // 设置当前日期
+        function setCurrentDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            currentDateInput.value = dateStr;
+            
+            const displayDate = `${year}年${month}月${day}日`;
+            document.getElementById('currentDate').textContent = displayDate;
+            
+            return dateStr;
+        }
+        
+        // 收集所有数据
+        function collectAllData() {
+            const data = {
+                date: currentDateInput.value,
+                themeColor: currentThemeColor,
+                front: {},
+                back: {},
+                draggableTextboxes: draggableTextboxes
+            };
+            
+            // 收集所有可编辑元素的数据
+            editables.forEach(element => {
+                const id = element.getAttribute('data-id');
+                if (id) {
+                    const value = element.textContent || element.innerText;
+                    
+                    // 根据ID分类存储
+                    if (id.startsWith('back')) {
+                        data.back[id] = value;
+                    } else {
+                        data.front[id] = value;
+                    }
+                }
+            });
+            
+            return data;
+        }
+        
+        // 加载数据到页面
+        function loadDataToPage(data) {
+            if (!data) return;
+            
+            // 设置主题颜色
+            if (data.themeColor) {
+                currentThemeColor = data.themeColor;
+                updateThemeColor(currentThemeColor);
+            }
+            
+            // 加载正面数据
+            if (data.front) {
+                for (const [id, value] of Object.entries(data.front)) {
+                    const element = document.querySelector(`[data-id="${id}"]`);
+                    if (element) {
+                        element.textContent = value;
+                        
+                        // 特殊处理当前日期显示
+                        if (id === 'currentDate' && data.date) {
+                            const date = new Date(data.date);
+                            const year = date.getFullYear();
+                            const month = String(date.getMonth() + 1).padStart(2, '0');
+                            const day = String(date.getDate()).padStart(2, '0');
+                            element.textContent = `${year}年${month}月${day}日`;
+                        }
+                    }
+                }
+            }
+            
+            // 加载背面数据
+            if (data.back) {
+                for (const [id, value] of Object.entries(data.back)) {
+                    const element = document.querySelector(`[data-id="${id}"]`);
+                    if (element) {
+                        element.textContent = value;
+                    }
+                }
+            }
+            
+            // 更新日期输入框
+            if (data.date) {
+                currentDateInput.value = data.date;
+            }
+            
+            // 加载可拖动文本框
+            if (data.draggableTextboxes && data.draggableTextboxes.length > 0) {
+                draggableTextboxes = data.draggableTextboxes;
+                draggableTextboxes.forEach(textboxData => {
+                    createDraggableTextboxFromData(textboxData);
+                });
+            }
+        }
+        
+        // 创建可拖动文本框
+        function createDraggableTextbox(title = "新文本框", content = "", x = 50, y = 50, width = 200, height = 150) {
+            const backTemplate = document.getElementById('backTemplate');
+            const textboxId = 'textbox-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            
+            const textbox = document.createElement('div');
+            textbox.className = 'draggable-textbox';
+            textbox.id = textboxId;
+            textbox.style.left = x + 'px';
+            textbox.style.top = y + 'px';
+            textbox.style.width = width + 'px';
+            textbox.style.height = height + 'px';
+            
+            textbox.innerHTML = `
+                <div class="textbox-header">
+                    <span class="textbox-title">${title}</span>
+                    <button class="textbox-close" onclick="removeTextbox('${textboxId}')">&times;</button>
+                </div>
+                <textarea class="textbox-content editable" data-id="${textboxId}_content">${content}</textarea>
+            `;
+            
+            backTemplate.appendChild(textbox);
+            
+            // 添加文本框数据
+            draggableTextboxes.push({
+                id: textboxId,
+                title: title,
+                content: content,
+                x: x,
+                y: y,
+                width: width,
+                height: height
+            });
+            
+            // 添加拖动功能
+            addDraggableFunctionality(textbox);
+            
+            // 添加内容编辑监听
+            const textarea = textbox.querySelector('.textbox-content');
+            textarea.addEventListener('input', function() {
+                updateTextboxData(textboxId, 'content', this.value);
+            });
+            
+            // 添加双击编辑标题功能
+            const titleElement = textbox.querySelector('.textbox-title');
+            titleElement.addEventListener('dblclick', function() {
+                const newTitle = prompt('请输入文本框标题:', titleElement.textContent);
+                if (newTitle && newTitle.trim() !== '') {
+                    titleElement.textContent = newTitle.trim();
+                    updateTextboxData(textboxId, 'title', newTitle.trim());
+                }
+            });
+            
+            return textbox;
+        }
+        
+        // 从数据创建文本框
+        function createDraggableTextboxFromData(textboxData) {
+            return createDraggableTextbox(
+                textboxData.title,
+                textboxData.content,
+                textboxData.x,
+                textboxData.y,
+                textboxData.width,
+                textboxData.height
+            );
+        }
+        
+        // 移除文本框
+        window.removeTextbox = function(textboxId) {
+            const textbox = document.getElementById(textboxId);
+            if (textbox) {
+                textbox.remove();
+                
+                // 从数据中移除
+                draggableTextboxes = draggableTextboxes.filter(tb => tb.id !== textboxId);
+                
+                // 保存数据
+                if (isLoggedIn) {
+                    saveDraggableTextboxes();
+                    autoSave();
+                }
+            }
+        };
+        
+        // 更新文本框数据
+        function updateTextboxData(textboxId, property, value) {
+            const textbox = draggableTextboxes.find(tb => tb.id === textboxId);
+            if (textbox) {
+                textbox[property] = value;
+                
+                // 保存数据
+                if (isLoggedIn) {
+                    saveDraggableTextboxes();
+                    autoSave();
+                }
+            }
+        }
+        
+        // 保存可拖动文本框数据
+        function saveDraggableTextboxes() {
+            // 更新所有文本框的当前位置和尺寸
+            draggableTextboxes.forEach(textboxData => {
+                const textboxElement = document.getElementById(textboxData.id);
+                if (textboxElement) {
+                    textboxData.x = parseInt(textboxElement.style.left) || 50;
+                    textboxData.y = parseInt(textboxElement.style.top) || 50;
+                    textboxData.width = parseInt(textboxElement.style.width) || 200;
+                    textboxData.height = parseInt(textboxElement.style.height) || 150;
+                    
+                    // 更新内容
+                    const textarea = textboxElement.querySelector('.textbox-content');
+                    if (textarea) {
+                        textboxData.content = textarea.value;
+                    }
+                }
+            });
+            
+            BulletinManager.saveDraggableTextboxes(draggableTextboxes);
+        }
+        
+        // 添加拖动功能
+        function addDraggableFunctionality(element) {
+            const header = element.querySelector('.textbox-header');
+            
+            header.addEventListener('mousedown', startDrag);
+            
+            function startDrag(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                currentDraggedElement = element;
+                currentDraggedElement.classList.add('dragging');
+                
+                // 计算鼠标相对于元素左上角的偏移
+                const rect = element.getBoundingClientRect();
+                dragOffsetX = e.clientX - rect.left;
+                dragOffsetY = e.clientY - rect.top;
+                
+                document.addEventListener('mousemove', onDrag);
+                document.addEventListener('mouseup', stopDrag);
+            }
+            
+            function onDrag(e) {
+                if (!currentDraggedElement) return;
+                
+                // 计算新位置
+                const backTemplate = document.getElementById('backTemplate');
+                const templateRect = backTemplate.getBoundingClientRect();
+                
+                let newX = e.clientX - templateRect.left - dragOffsetX;
+                let newY = e.clientY - templateRect.top - dragOffsetY;
+                
+                // 限制在容器范围内
+                newX = Math.max(0, Math.min(newX, templateRect.width - currentDraggedElement.offsetWidth));
+                newY = Math.max(0, Math.min(newY, templateRect.height - currentDraggedElement.offsetHeight));
+                
+                currentDraggedElement.style.left = newX + 'px';
+                currentDraggedElement.style.top = newY + 'px';
+            }
+            
+            function stopDrag() {
+                if (currentDraggedElement) {
+                    currentDraggedElement.classList.remove('dragging');
+                    
+                    // 更新文本框数据
+                    const textboxId = currentDraggedElement.id;
+                    const x = parseInt(currentDraggedElement.style.left) || 50;
+                    const y = parseInt(currentDraggedElement.style.top) || 50;
+                    
+                    updateTextboxData(textboxId, 'x', x);
+                    updateTextboxData(textboxId, 'y', y);
+                    
+                    // 保存数据
+                    if (isLoggedIn) {
+                        saveDraggableTextboxes();
+                        autoSave();
+                    }
+                    
+                    currentDraggedElement = null;
+                }
+                
+                document.removeEventListener('mousemove', onDrag);
+                document.removeEventListener('mouseup', stopDrag);
+            }
+            
+            // 添加调整大小功能
+            element.style.resize = 'both';
+            element.style.overflow = 'auto';
+            
+            // 监听大小变化
+            const resizeObserver = new ResizeObserver(() => {
+                if (element && isLoggedIn) {
+                    const textboxId = element.id;
+                    const width = element.offsetWidth;
+                    const height = element.offsetHeight;
+                    
+                    updateTextboxData(textboxId, 'width', width);
+                    updateTextboxData(textboxId, 'height', height);
+                    
+                    // 延迟保存，避免频繁触发
+                    setTimeout(() => {
+                        if (isLoggedIn) {
+                            saveDraggableTextboxes();
+                            autoSave();
+                        }
+                    }, 500);
+                }
+            });
+            
+            resizeObserver.observe(element);
+        }
+        
+        // 自动保存
+        function autoSave() {
+            if (!isLoggedIn) return;
+            
+            const data = collectAllData();
+            BulletinManager.saveBulletin(data.date, data);
+            console.log('自动保存成功:', data.date);
+        }
+        
+        // 手动保存
+        function manualSave() {
+            if (!isLoggedIn) {
+                alert('请先登录！');
+                return;
+            }
+            
+            const date = currentDateInput.value;
+            if (!date) {
+                alert('请先设置主日日期！');
+                return;
+            }
+            
+            const data = collectAllData();
+            BulletinManager.saveBulletin(date, data);
+            
+            alert(`单张内容已保存到 ${date} 的历史记录中！`);
+        }
+        
+        // 加载指定日期的单张
+        function loadBulletinByDate(date) {
+            if (!isLoggedIn) {
+                alert('请先登录！');
+                return;
+            }
+            
+            if (!date) {
+                alert('请选择要加载的日期！');
+                return;
+            }
+            
+            const bulletinData = BulletinManager.loadBulletin(date);
+            if (bulletinData) {
+                loadDataToPage(bulletinData);
+                alert(`已加载 ${date} 的单张内容！`);
+            } else {
+                alert(`未找到 ${date} 的单张记录，将创建新的单张。`);
+                // 更新显示日期
+                const dateObj = new Date(date);
+                const year = dateObj.getFullYear();
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                document.getElementById('currentDate').textContent = `${year}年${month}月${day}日`;
+            }
+        }
+        
+        // 准备打印内容
+        function preparePrintContent() {
+            // 获取正面内容
+            const frontTemplate = document.getElementById('frontTemplate');
+            const printFrontPanels = document.getElementById('printFrontPanels');
+            
+            // 克隆正面内容
+            const frontClone = frontTemplate.cloneNode(true);
+            
+            // 移除不需要的元素
+            const elementsToRemove = frontClone.querySelectorAll('.fold-lines-front, .fold-note, .panel-number');
+            elementsToRemove.forEach(el => el.remove());
+            
+            // 获取正面面板
+            const frontPanels = frontClone.querySelectorAll('.front-panel');
+            let printFrontHtml = '';
+            
+            // 生成正面打印HTML
+            frontPanels.forEach((panel, index) => {
+                const panelContent = panel.querySelector('.panel-content');
+                if (panelContent) {
+                    const contentHtml = panelContent.innerHTML;
+                    
+                    // 添加打印类
+                    let processedHtml = contentHtml
+                        .replace(/class="church-name editable"/g, 'class="print-church-name"')
+                        .replace(/class="worship-title editable theme-color"/g, 'class="print-worship-title"')
+                        .replace(/class="worship-program-title editable theme-color"/g, 'class="print-worship-program-title"')
+                        .replace(/class="section-title theme-color"/g, 'class="print-section-title"')
+                        .replace(/class="sermon-title editable theme-color"/g, 'class="print-sermon-title"')
+                        .replace(/class="sermon-outline editable"/g, 'class="print-sermon-outline"')
+                        .replace(/class="sermon-outline-sub editable"/g, 'class="print-sermon-outline-sub"')
+                        .replace(/class="question-item editable"/g, 'class="print-question-item"')
+                        .replace(/class="bible-plan-item editable"/g, 'class="print-bible-plan-item"')
+                        .replace(/class="church-contact"/g, 'class="print-church-contact"')
+                        .replace(/class="contact-item"/g, 'class="print-contact-item"')
+                        .replace(/class="cover-order-item"/g, 'class="print-cover-order-item"')
+                        .replace(/class="cover-order-name editable"/g, 'class="print-cover-order-name"')
+                        .replace(/class="cover-order-time editable"/g, 'class="print-cover-order-time"')
+                        .replace(/class="scripture editable bg-color"/g, 'class="print-scripture"')
+                        .replace(/class="date-theme"/g, 'class="print-date-theme"')
+                        .replace(/class="editable"/g, '')
+                        .replace(/contenteditable="false"/g, '')
+                        .replace(/data-id="[^"]*"/g, '');
+                    
+                    printFrontHtml += `
+                        <div class="print-front-panel">
+                            ${processedHtml}
+                        </div>
+                    `;
+                }
+            });
+            
+            printFrontPanels.innerHTML = printFrontHtml;
+            
+            // 获取背面内容
+            const backTemplate = document.getElementById('backTemplate');
+            const printBackContent = document.getElementById('printBackContent');
+            
+            // 克隆背面内容
+            const backClone = backTemplate.cloneNode(true);
+            
+            // 移除不需要的元素
+            const backElementsToRemove = backClone.querySelectorAll('.fold-lines-back, .back-fold-note');
+            backElementsToRemove.forEach(el => el.remove());
+            
+            // 获取背面内容
+            const backFullContent = backClone.querySelector('.back-full-content');
+            let backHtml = '';
+            
+            if (backFullContent) {
+                backHtml = backFullContent.innerHTML;
+                
+                // 添加打印类
+                backHtml = backHtml
+                    .replace(/class="back-first-section-title editable theme-color"/g, 'class="print-back-first-section-title"')
+                    .replace(/class="back-main-title editable"/g, 'class="print-back-main-title"')
+                    .replace(/class="back-sub-title editable"/g, 'class="print-back-sub-title"')
+                    .replace(/class="back-paragraph editable"/g, 'class="print-back-paragraph"')
+                    .replace(/class="back-section-title editable"/g, 'class="print-back-section-title"')
+                    .replace(/class="merged-reflection-content editable"/g, 'class="print-merged-reflection-content"')
+                    .replace(/class="merged-question-content editable"/g, 'class="print-merged-question-content"')
+                    .replace(/class="back-end-section-title editable theme-color"/g, 'class="print-back-end-section-title"')
+                    .replace(/class="back-end-textbox editable"/g, 'class="print-back-end-textbox"')
+                    .replace(/class="back-header"/g, 'class="print-back-header"')
+                    .replace(/class="editable"/g, '')
+                    .replace(/contenteditable="false"/g, '')
+                    .replace(/data-id="[^"]*"/g, '')
+                    .replace(/<div class="back-column">/g, '')
+                    .replace(/<\/div>\s*<div class="back-column">/g, '')
+                    .replace(/<\/div>\s*<\/div>\s*<div class="back-column">/g, '')
+                    .replace(/<\/div>\s*<\/div>\s*<\/div>/g, '');
+            }
+            
+            // 添加可拖动文本框的打印内容
+            const draggableTextboxesHtml = draggableTextboxes.map(textbox => {
+                return `
+                    <div class="print-draggable-textbox" 
+                         style="left: ${textbox.x}px; top: ${textbox.y}px; width: ${textbox.width}px; height: ${textbox.height}px;">
+                        <div class="print-textbox-title">${textbox.title}</div>
+                        <div>${textbox.content.replace(/\n/g, '<br>')}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            printBackContent.innerHTML = backHtml + draggableTextboxesHtml;
+        }
+        
+        // 打印功能
+        function printBulletin() {
+            if (!isLoggedIn) {
+                alert('请先登录！');
+                return;
+            }
+            
+            // 准备打印内容
+            preparePrintContent();
+            
+            if (confirm('打印说明：\n\n1. 请确保打印机纸张设置为A4横向\n2. 正面（6版面）和背面（3版面）将分别打印在两面上\n3. 总共2页，打印后沿折叠线将每页折成三折\n\n点击"确定"开始打印')) {
+                // 显示打印区域
+                document.getElementById('printSection').style.display = 'block';
+                
+                // 延迟后打印
+                setTimeout(() => {
+                    window.print();
+                    
+                    // 打印后隐藏打印区域
+                    setTimeout(() => {
+                        document.getElementById('printSection').style.display = 'none';
+                    }, 100);
+                }, 100);
+            }
+        }
+        
+        // 显示历史记录
+        function showHistory() {
+            if (!isLoggedIn) {
+                alert('请先登录！');
+                return;
+            }
+            
+            const historyList = BulletinManager.getHistoryList();
+            const historyListElement = document.getElementById('historyList');
+            
+            if (historyList.length === 0) {
+                historyListElement.innerHTML = '<div class="no-history">暂无历史记录</div>';
+            } else {
+                historyListElement.innerHTML = historyList.map(item => `
+                    <div class="history-item" data-date="${item.date}">
+                        <div class="history-date">${item.date}</div>
+                        <div class="history-theme">主题：${item.theme} | 讲员：${item.preacher}</div>
+                        <div class="history-actions">
+                            <button class="btn btn-small btn-load" onclick="loadHistoryItem('${item.date}')">加载</button>
+                            <button class="btn btn-small btn-delete" onclick="deleteHistoryItem('${item.date}')">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('historyPanel').style.display = 'block';
+        }
+        
+        // 加载历史记录项
+        window.loadHistoryItem = function(date) {
+            loadBulletinByDate(date);
+            document.getElementById('historyPanel').style.display = 'none';
+        };
+        
+        // 删除历史记录项
+        window.deleteHistoryItem = function(date) {
+            if (confirm(`确定要删除 ${date} 的单张记录吗？`)) {
+                if (BulletinManager.deleteBulletin(date)) {
+                    alert('删除成功！');
+                    showHistory(); // 刷新列表
+                }
+            }
+        };
+        
+        // 更新主题颜色
+        function updateThemeColor(colorIndex) {
+            currentThemeColor = colorIndex;
+            
+            // 更新正面颜色
+            document.querySelectorAll('.front .theme-color').forEach(el => {
+                el.classList.remove('theme-color-1', 'theme-color-2', 'theme-color-3', 'theme-color-4', 'theme-color-5');
+                el.classList.add(`theme-color-${colorIndex}`);
+            });
+            
+            // 更新正面背景颜色
+            document.querySelectorAll('.front .bg-color').forEach(el => {
+                el.classList.remove('bg-color-1', 'bg-color-2', 'bg-color-3', 'bg-color-4', 'bg-color-5');
+                el.classList.add(`bg-color-${colorIndex}`);
+            });
+            
+            // 更新背面颜色
+            document.querySelectorAll('.back .theme-color').forEach(el => {
+                el.classList.remove('theme-color-1', 'theme-color-2', 'theme-color-3', 'theme-color-4', 'theme-color-5');
+                el.classList.add(`theme-color-${colorIndex}`);
+            });
+            
+            // 更新按钮颜色
+            const colorOption = document.querySelector(`.color-option[data-color="${colorIndex}"]`);
+            const currentColor = getComputedStyle(colorOption).backgroundColor;
+            
+            document.querySelectorAll('.btn').forEach(btn => {
+                if (btn.id !== 'toggleEdit' || !isEditMode) {
+                    btn.style.backgroundColor = currentColor;
+                }
+            });
+            
+            // 保存颜色设置
+            const currentData = BulletinManager.getCurrentBulletin();
+            if (currentData && isLoggedIn) {
+                currentData.data.themeColor = colorIndex;
+                BulletinManager.saveBulletin(currentData.date, currentData.data);
+            }
+        }
+        
+        // 登录系统
+        function login() {
+            const password = document.getElementById('password').value;
+            
+            if (SecurityManager.verifyPassword(password)) {
+                isLoggedIn = true;
+                document.getElementById('loginPanel').style.display = 'none';
+                document.getElementById('mainHeader').style.display = 'block';
+                document.getElementById('mainControls').style.display = 'flex';
+                document.getElementById('templateContainer').style.display = 'block';
+                document.getElementById('loginError').textContent = '';
+                
+                // 加载上次编辑的内容
+                const currentBulletin = BulletinManager.getCurrentBulletin();
+                if (currentBulletin) {
+                    loadDataToPage(currentBulletin.data);
+                    currentDateInput.value = currentBulletin.date;
+                }
+                
+                // 加载可拖动文本框
+                const savedTextboxes = BulletinManager.loadDraggableTextboxes();
+                if (savedTextboxes && savedTextboxes.length > 0) {
+                    draggableTextboxes = savedTextboxes;
+                    draggableTextboxes.forEach(textboxData => {
+                        createDraggableTextboxFromData(textboxData);
+                    });
+                }
+                
+            } else {
+                document.getElementById('loginError').textContent = '密码错误，请重试！';
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            isLoggedIn = false;
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainControls').style.display = 'none';
+            document.getElementById('templateContainer').style.display = 'none';
+            document.getElementById('loginPanel').style.display = 'block';
+            document.getElementById('password').value = '';
+            document.getElementById('loginError').textContent = '';
+            
+            // 清空文本框
+            document.querySelectorAll('.draggable-textbox').forEach(tb => tb.remove());
+            draggableTextboxes = [];
+        }
+        
+        // 修改密码
+        function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                document.getElementById('passwordChangeError').textContent = '两次输入的新密码不一致！';
+                return;
+            }
+            
+            const result = SecurityManager.changePassword(currentPassword, newPassword);
+            if (result.success) {
+                alert(result.message);
+                document.getElementById('changePasswordPanel').style.display = 'none';
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+                document.getElementById('passwordChangeError').textContent = '';
+            } else {
+                document.getElementById('passwordChangeError').textContent = result.message;
+            }
+        }
+        
+        // 初始化
+        function init() {
+            // 初始化密码系统
+            SecurityManager.initPassword();
+            
+            // 显示登录面板
+            document.getElementById('loginPanel').style.display = 'block';
+            
+            // 设置当前日期
+            const todayDate = setCurrentDate();
+            
+            // 登录表单提交
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+            
+            // 修改密码按钮
+            document.getElementById('changePasswordBtn').addEventListener('click', function() {
+                document.getElementById('loginPanel').style.display = 'none';
+                document.getElementById('changePasswordPanel').style.display = 'block';
+            });
+            
+            // 取消修改密码
+            document.getElementById('cancelChangePassword').addEventListener('click', function() {
+                document.getElementById('changePasswordPanel').style.display = 'none';
+                document.getElementById('loginPanel').style.display = 'block';
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+                document.getElementById('passwordChangeError').textContent = '';
+            });
+            
+            // 修改密码表单提交
+            document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                changePassword();
+            });
+            
+            // 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // 添加文本框按钮
+            document.getElementById('addTextboxBtn').addEventListener('click', function() {
+                if (!isLoggedIn) {
+                    alert('请先登录！');
+                    return;
+                }
+                
+                if (!isEditMode) {
+                    alert('请先进入编辑模式！');
+                    return;
+                }
+                
+                createDraggableTextbox();
+                
+                // 保存数据
+                saveDraggableTextboxes();
+                autoSave();
+            });
+            
+            // 设置自动保存监听
+            editables.forEach(element => {
+                element.addEventListener('input', () => {
+                    if (isEditMode && isLoggedIn) {
+                        setTimeout(autoSave, 500);
+                    }
+                });
+            });
+            
+            // 监听日期变化
+            currentDateInput.addEventListener('change', function() {
+                if (this.value && isLoggedIn) {
+                    const date = new Date(this.value);
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    document.getElementById('currentDate').textContent = `${year}年${month}月${day}日`;
+                    autoSave();
+                }
+            });
+            
+            // 编辑模式切换
+            document.getElementById('toggleEdit').addEventListener('click', () => {
+                if (!isLoggedIn) {
+                    alert('请先登录！');
+                    return;
+                }
+                
+                isEditMode = !isEditMode;
+                
+                if (isEditMode) {
+                    document.body.classList.add('edit-mode');
+                    document.getElementById('toggleEdit').textContent = '退出编辑';
+                    document.getElementById('toggleEdit').style.backgroundColor = '#4a7ba6';
+                    editables.forEach(el => {
+                        el.setAttribute('contenteditable', 'true');
+                    });
+                    
+                    // 启用文本框编辑
+                    document.querySelectorAll('.textbox-content').forEach(textarea => {
+                        textarea.removeAttribute('readonly');
+                        textarea.style.cursor = 'text';
+                    });
+                } else {
+                    document.body.classList.remove('edit-mode');
+                    document.getElementById('toggleEdit').textContent = '编辑模式';
+                    document.getElementById('toggleEdit').style.backgroundColor = '#2c5e8c';
+                    editables.forEach(el => {
+                        el.setAttribute('contenteditable', 'false');
+                    });
+                    
+                    // 禁用文本框编辑
+                    document.querySelectorAll('.textbox-content').forEach(textarea => {
+                        textarea.setAttribute('readonly', true);
+                        textarea.style.cursor = 'default';
+                    });
+                    
+                    if (isLoggedIn) {
+                        autoSave();
+                    }
+                }
+            });
+            
+            // 查看正面/背面切换
+            document.getElementById('viewFront').addEventListener('click', () => {
+                document.querySelectorAll('.front').forEach(el => el.classList.add('active'));
+                document.querySelectorAll('.back').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.template-note')[0].style.display = 'block';
+                document.querySelectorAll('.template-note')[1].style.display = 'none';
+            });
+            
+            document.getElementById('viewBack').addEventListener('click', () => {
+                document.querySelectorAll('.front').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.back').forEach(el => el.classList.add('active'));
+                document.querySelectorAll('.template-note')[0].style.display = 'none';
+                document.querySelectorAll('.template-note')[1].style.display = 'block';
+            });
+            
+            // 颜色选择器
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    if (!isLoggedIn) {
+                        alert('请先登录！');
+                        return;
+                    }
+                    const colorIndex = option.getAttribute('data-color');
+                    updateThemeColor(colorIndex);
+                });
+            });
+            
+            // 保存按钮
+            document.getElementById('saveBtn').addEventListener('click', manualSave);
+            
+            // 打印按钮
+            document.getElementById('printBtn').addEventListener('click', printBulletin);
+            
+            // 加载日期按钮
+            document.getElementById('loadDate').addEventListener('click', () => {
+                loadBulletinByDate(currentDateInput.value);
+            });
+            
+            // 历史记录按钮
+            document.getElementById('historyBtn').addEventListener('click', showHistory);
+            
+            // 关闭历史记录
+            document.getElementById('closeHistory').addEventListener('click', () => {
+                document.getElementById('historyPanel').style.display = 'none';
+            });
+            
+            // 默认显示正面
+            if (isLoggedIn) {
+                document.getElementById('viewFront').click();
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

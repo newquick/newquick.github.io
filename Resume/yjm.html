@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人简历/Resume</title>
+    <style>
+        /* ... 保持原有的CSS样式不变 ... */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ... 保持原有的HTML结构不变 ... -->
+    </div>
+
+    <script>
+        // 单文件简历编辑器 - 数据保存在URL中
+        let isEditMode = false;
+        let draggedModule = null;
+        const DEFAULT_PASSWORD = "yjm123456";
+        
+        // DOM元素
+        const editBtn = document.getElementById('editBtn');
+        const printBtn = document.getElementById('printBtn');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const submitPassword = document.getElementById('submitPassword');
+        const passwordError = document.getElementById('passwordError');
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarContainer = document.getElementById('avatarContainer');
+        const avatar = document.getElementById('avatar');
+        const resumeTitle = document.getElementById('resumeTitle');
+        const resumeSubtitle = document.getElementById('resumeSubtitle');
+        const statusBar = document.getElementById('statusBar');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        
+        // 初始化函数
+        function init() {
+            console.log("初始化简历编辑器 - 数据保存在URL中");
+            
+            // 从URL加载数据
+            loadResumeDataFromURL();
+            
+            // 设置事件监听器
+            editBtn.addEventListener('click', requestEditMode);
+            printBtn.addEventListener('click', () => window.print());
+            submitPassword.addEventListener('click', checkPassword);
+            
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkPassword();
+            });
+            
+            // 头像点击事件
+            avatarContainer.addEventListener('click', handleAvatarClick);
+            avatarInput.addEventListener('change', handleAvatarUpload);
+            
+            // 初始化拖拽功能
+            initDragAndDrop();
+            
+            // 禁用编辑模式（初始状态）
+            disableEditing();
+            
+            // 设置自动保存
+            setupAutoSave();
+            
+            // 显示状态栏
+            updateStatus('就绪', 'saved');
+            
+            // 页面加载提示
+            console.log("提示：所有编辑内容会自动保存到URL中");
+            console.log("保存当前URL即可保存简历数据");
+            console.log("编辑密码：yjm123456");
+        }
+        
+        // 更新状态
+        function updateStatus(text, state) {
+            statusText.textContent = text;
+            statusIndicator.className = 'status-indicator';
+            
+            if (state === 'saving') {
+                statusIndicator.classList.add('status-saving');
+            } else if (state === 'saved') {
+                statusIndicator.classList.add('status-saved');
+            }
+        }
+        
+        // 处理头像点击
+        function handleAvatarClick() {
+            if (!isEditMode) {
+                requestEditMode();
+                avatarContainer.dataset.autoUpload = 'true';
+            } else {
+                avatarInput.click();
+            }
+        }
+        
+        // 请求编辑模式
+        function requestEditMode() {
+            if (isEditMode) {
+                // 退出编辑模式时自动保存
+                saveResumeDataToURL();
+                disableEditMode();
+                return;
+            }
+            
+            passwordModal.classList.add('active');
+            passwordInput.value = ''; // 清空密码输入框
+            passwordInput.focus();
+            passwordError.style.display = 'none';
+        }
+        
+        // 检查密码
+        function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            
+            if (enteredPassword === DEFAULT_PASSWORD) {
+                passwordModal.classList.remove('active');
+                passwordInput.value = ''; // 清空密码输入框
+                passwordError.style.display = 'none';
+                enableEditMode();
+                
+                if (avatarContainer.dataset.autoUpload === 'true') {
+                    setTimeout(() => {
+                        avatarInput.click();
+                        avatarContainer.dataset.autoUpload = 'false';
+                    }, 100);
+                }
+            } else {
+                passwordError.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+        
+        // 启用编辑模式
+        function enableEditMode() {
+            isEditMode = true;
+            editBtn.innerHTML = '💾 保存并退出编辑';
+            enableEditing();
+            
+            document.querySelectorAll('.drag-hint').forEach(hint => {
+                hint.style.opacity = '1';
+            });
+            
+            updateStatus('编辑模式 - 自动保存中', 'saving');
+        }
+        
+        // 禁用编辑模式
+        function disableEditMode() {
+            isEditMode = false;
+            editBtn.innerHTML = '✏️ 编辑简历';
+            disableEditing();
+            
+            document.querySelectorAll('.drag-hint').forEach(hint => {
+                hint.style.opacity = '0';
+            });
+            
+            updateStatus('已保存', 'saved');
+        }
+        
+        // 启用内容编辑
+        function enableEditing() {
+            resumeTitle.setAttribute('contenteditable', 'true');
+            resumeSubtitle.setAttribute('contenteditable', 'true');
+            
+            document.querySelectorAll('.chinese-field, .english-field').forEach(element => {
+                element.setAttribute('contenteditable', 'true');
+            });
+        }
+        
+        // 禁用内容编辑
+        function disableEditing() {
+            resumeTitle.setAttribute('contenteditable', 'false');
+            resumeSubtitle.setAttribute('contenteditable', 'false');
+            
+            document.querySelectorAll('.chinese-field, .english-field').forEach(element => {
+                element.setAttribute('contenteditable', 'false');
+            });
+        }
+        
+        // 处理头像上传
+        function handleAvatarUpload(event) {
+            if (!isEditMode) return;
+            
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图片文件');
+                return;
+            }
+            
+            // 限制文件大小（1MB）
+            if (file.size > 1024 * 1024) {
+                alert('图片大小不能超过1MB');
+                return;
+            }
+            
+            updateStatus('正在处理图片...', 'saving');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 压缩图片
+                compressImage(e.target.result, 400, 400, 0.7, function(compressedDataUrl) {
+                    avatar.src = compressedDataUrl;
+                    avatar.style.display = 'block';
+                    document.querySelector('.avatar-placeholder').style.display = 'none';
+                    
+                    // 自动保存
+                    saveResumeDataToURL();
+                    updateStatus('图片已保存', 'saved');
+                });
+            };
+            
+            reader.onerror = function() {
+                updateStatus('图片加载失败', 'saved');
+                alert('图片加载失败，请重试');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // 压缩图片
+        function compressImage(dataUrl, maxWidth, maxHeight, quality, callback) {
+            const img = new Image();
+            img.src = dataUrl;
+            
+            img.onload = function() {
+                try {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    // 计算缩放比例
+                    if (width > maxWidth || height > maxHeight) {
+                        const ratio = Math.min(maxWidth / width, maxHeight / height);
+                        width *= ratio;
+                        height *= ratio;
+                    }
+                    
+                    // 确保尺寸至少为1px
+                    width = Math.max(1, Math.floor(width));
+                    height = Math.max(1, Math.floor(height));
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    
+                    // 设置白色背景
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    
+                    // 绘制图片
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // 转换为JPEG格式以减小文件大小
+                    let compressedDataUrl;
+                    try {
+                        compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    } catch (e) {
+                        // 如果JPEG失败，尝试PNG
+                        compressedDataUrl = canvas.toDataURL('image/png');
+                    }
+                    
+                    // 确保回调被调用
+                    if (callback && typeof callback === 'function') {
+                        callback(compressedDataUrl);
+                    }
+                } catch (error) {
+                    console.error('图片压缩失败:', error);
+                    // 如果压缩失败，直接使用原始图片
+                    if (callback && typeof callback === 'function') {
+                        callback(dataUrl);
+                    }
+                }
+            };
+            
+            img.onerror = function() {
+                console.error('图片加载失败');
+                if (callback && typeof callback === 'function') {
+                    callback(dataUrl);
+                }
+            };
+        }
+        
+        // 设置自动保存
+        function setupAutoSave() {
+            let saveTimeout;
+            
+            function scheduleSave() {
+                if (!isEditMode) return;
+                
+                clearTimeout(saveTimeout);
+                updateStatus('正在保存...', 'saving');
+                
+                saveTimeout = setTimeout(() => {
+                    saveResumeDataToURL();
+                    updateStatus('已自动保存', 'saved');
+                }, 1500); // 1.5秒后自动保存
+            }
+            
+            // 监听所有可编辑字段
+            resumeTitle.addEventListener('input', scheduleSave);
+            resumeSubtitle.addEventListener('input', scheduleSave);
+            
+            document.querySelectorAll('.chinese-field, .english-field').forEach(field => {
+                field.addEventListener('input', scheduleSave);
+            });
+        }
+        
+        // 收集简历数据
+        function collectResumeData() {
+            const modulesOrder = getModulesOrder();
+            
+            const resumeData = {
+                version: '1.0',
+                lastUpdated: new Date().toISOString(),
+                title: resumeTitle.innerHTML,
+                subtitle: resumeSubtitle.innerHTML,
+                modulesOrder: modulesOrder,
+                avatar: avatar.src && avatar.src.startsWith('data:image') ? avatar.src : null,
+                fields: {}
+            };
+            
+            // 保存所有字段内容
+            document.querySelectorAll('.chinese-field, .english-field').forEach(element => {
+                const field = element.getAttribute('data-field');
+                const content = element.innerHTML.trim();
+                resumeData.fields[field] = content;
+            });
+            
+            return resumeData;
+        }
+        
+        // 保存简历数据到URL
+        function saveResumeDataToURL() {
+            const resumeData = collectResumeData();
+            
+            try {
+                // 压缩数据以减小URL长度
+                const jsonStr = JSON.stringify(resumeData);
+                const compressed = LZString.compressToEncodedURIComponent(jsonStr);
+                
+                // 更新URL哈希
+                window.history.replaceState(null, '', '#' + compressed);
+                
+                // 尝试保存到localStorage作为备份
+                try {
+                    localStorage.setItem('resume_backup', compressed);
+                } catch (e) {
+                    // 忽略localStorage错误
+                }
+                
+                console.log('简历数据已保存到URL中');
+                return true;
+            } catch (error) {
+                console.error('保存失败:', error);
+                updateStatus('保存失败', 'saving');
+                return false;
+            }
+        }
+        
+        // 从URL加载简历数据
+        function loadResumeDataFromURL() {
+            let compressedData = null;
+            
+            // 首先尝试从URL哈希加载
+            if (window.location.hash) {
+                compressedData = window.location.hash.substring(1);
+                console.log('从URL加载数据');
+            }
+            
+            // 如果URL中没有，尝试从localStorage加载备份
+            if (!compressedData || compressedData.length < 10) {
+                try {
+                    compressedData = localStorage.getItem('resume_backup');
+                    if (compressedData) {
+                        console.log('从localStorage加载备份数据');
+                        // 更新URL以包含数据
+                        window.history.replaceState(null, '', '#' + compressedData);
+                    }
+                } catch (e) {
+                    console.log('无法访问localStorage');
+                }
+            }
+            
+            if (compressedData && compressedData.length > 10) {
+                try {
+                    // 解压缩数据
+                    const jsonStr = LZString.decompressFromEncodedURIComponent(compressedData);
+                    if (jsonStr) {
+                        const resumeData = JSON.parse(jsonStr);
+                        applyResumeData(resumeData);
+                        console.log('简历数据加载成功');
+                        updateStatus('从URL加载完成', 'saved');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('加载数据失败:', error);
+                }
+            }
+            
+            // 加载默认数据
+            loadDefaultData();
+            console.log('加载默认简历数据');
+        }
+        
+        // 应用简历数据
+        function applyResumeData(data) {
+            if (data.title) resumeTitle.innerHTML = data.title;
+            if (data.subtitle) resumeSubtitle.innerHTML = data.subtitle;
+            
+            // 应用字段内容
+            if (data.fields) {
+                document.querySelectorAll('.chinese-field, .english-field').forEach(element => {
+                    const field = element.getAttribute('data-field');
+                    if (data.fields[field]) {
+                        element.innerHTML = data.fields[field];
+                    }
+                });
+            }
+            
+            // 应用头像
+            if (data.avatar) {
+                avatar.src = data.avatar;
+                avatar.style.display = 'block';
+                document.querySelector('.avatar-placeholder').style.display = 'none';
+            }
+            
+            // 恢复模块顺序
+            if (data.modulesOrder) {
+                restoreModulesOrder(data.modulesOrder);
+            }
+        }
+        
+        // 加载默认数据
+        function loadDefaultData() {
+            // 清空密码输入框，不再预填密码
+            passwordInput.value = '';
+        }
+        
+        // 获取模块顺序
+        function getModulesOrder() {
+            const modulesOrder = {
+                sidebar: [],
+                main: []
+            };
+            
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.querySelectorAll('.resume-module').forEach(module => {
+                modulesOrder.sidebar.push(module.id);
+            });
+            
+            mainContent.querySelectorAll('.resume-module').forEach(module => {
+                modulesOrder.main.push(module.id);
+            });
+            
+            return modulesOrder;
+        }
+        
+        // 恢复模块顺序
+        function restoreModulesOrder(modulesOrder) {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            const modulesMap = {};
+            const allModules = document.querySelectorAll('.resume-module');
+            allModules.forEach(module => {
+                modulesMap[module.id] = module;
+            });
+            
+            const avatarSection = document.querySelector('.avatar-section');
+            
+            sidebar.innerHTML = '';
+            mainContent.innerHTML = '';
+            
+            if (avatarSection) {
+                sidebar.appendChild(avatarSection);
+            }
+            
+            if (modulesOrder.sidebar) {
+                modulesOrder.sidebar.forEach(moduleId => {
+                    const module = modulesMap[moduleId];
+                    if (module) sidebar.appendChild(module);
+                });
+            }
+            
+            if (modulesOrder.main) {
+                modulesOrder.main.forEach(moduleId => {
+                    const module = modulesMap[moduleId];
+                    if (module) mainContent.appendChild(module);
+                });
+            }
+            
+            initDragAndDrop();
+        }
+        
+        // 初始化拖拽功能
+        function initDragAndDrop() {
+            const modules = document.querySelectorAll('.resume-module');
+            
+            modules.forEach(module => {
+                module.setAttribute('draggable', 'true');
+                
+                module.addEventListener('dragstart', (e) => {
+                    if (!isEditMode) {
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    draggedModule = module;
+                    setTimeout(() => {
+                        module.classList.add('dragging');
+                    }, 0);
+                });
+                
+                module.addEventListener('dragend', () => {
+                    draggedModule = null;
+                    modules.forEach(mod => {
+                        mod.classList.remove('dragging');
+                        mod.classList.remove('drop-zone');
+                    });
+                    
+                    // 拖拽完成后自动保存
+                    saveResumeDataToURL();
+                });
+                
+                module.addEventListener('dragover', (e) => {
+                    if (!isEditMode) return;
+                    e.preventDefault();
+                    if (draggedModule && draggedModule !== module) {
+                        module.classList.add('drop-zone');
+                    }
+                });
+                
+                module.addEventListener('dragleave', () => {
+                    module.classList.remove('drop-zone');
+                });
+                
+                module.addEventListener('drop', (e) => {
+                    if (!isEditMode) return;
+                    e.preventDefault();
+                    if (draggedModule && draggedModule !== module) {
+                        const sidebar = document.getElementById('sidebar');
+                        const mainContent = document.getElementById('mainContent');
+                        
+                        if (sidebar.contains(module)) {
+                            sidebar.insertBefore(draggedModule, module);
+                        } else {
+                            mainContent.insertBefore(draggedModule, module);
+                        }
+                        
+                        module.classList.remove('drop-zone');
+                        saveResumeDataToURL();
+                    }
+                });
+            });
+        }
+        
+        // LZString压缩库（精简版）
+        var LZString = {
+            compressToEncodedURIComponent: function(input) {
+                if (input == null) return "";
+                // 简化版：直接使用base64编码
+                try {
+                    return btoa(encodeURIComponent(JSON.stringify({
+                        d: input,
+                        t: new Date().getTime()
+                    })).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                        return String.fromCharCode('0x' + p1);
+                    }));
+                } catch (e) {
+                    // 如果数据太大，使用简单编码
+                    return btoa(encodeURIComponent(input).slice(0, 10000));
+                }
+            },
+            
+            decompressFromEncodedURIComponent: function(input) {
+                if (input == null) return "";
+                if (input == "") return null;
+                try {
+                    // 尝试解码base64
+                    const decoded = decodeURIComponent(Array.prototype.map.call(atob(input), function(c) {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join(''));
+                    
+                    // 尝试解析为JSON对象
+                    try {
+                        const obj = JSON.parse(decoded);
+                        if (obj && obj.d) return obj.d;
+                    } catch (e) {
+                        // 如果不是JSON，直接返回解码的内容
+                        return decoded;
+                    }
+                } catch (e) {
+                    console.error('解压缩失败:', e);
+                }
+                return null;
+            }
+        };
+        
+        // 页面加载完成后初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
