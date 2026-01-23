@@ -3,11 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>简历系统</title>
+    <title>简历系统 - 调试版</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .main-content { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 20px; }
+        .debug-panel { background: #2c3e50; color: white; border-radius: 15px; padding: 20px; margin-top: 20px; }
+        .debug-title { color: #3498db; margin-bottom: 15px; }
+        .debug-info { background: #34495e; padding: 15px; border-radius: 8px; margin: 10px 0; font-family: monospace; }
         header { background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); color: white; padding: 30px; text-align: center; position: relative; }
         .auth-status { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; }
         .edit-btn { position: absolute; top: 20px; left: 20px; background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
@@ -42,36 +46,42 @@
 </head>
 <body>
     <div class="container">
-        <header>
-            <button class="edit-btn" id="editBtn">编辑简历</button>
-            <h1>个人简历系统</h1>
-            <p class="auth-status" id="authStatus">只读模式</p>
-        </header>
-        <div class="language-toggle">
-            <button class="lang-btn active" data-lang="zh">中文简历</button>
-            <button class="lang-btn" data-lang="en">English Resume</button>
-        </div>
-        <div class="resume-content">
-            <div class="resume-display active" data-lang="zh">
-                <div class="section"><h2 class="section-title">个人信息</h2><div id="zh-personal-display">加载中...</div><div class="edit-area"><textarea id="zh-personal-edit" placeholder="输入个人信息..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">教育背景</h2><div id="zh-education-display">加载中...</div><div class="edit-area"><textarea id="zh-education-edit" placeholder="输入教育背景..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">工作经历</h2><div id="zh-experience-display">加载中...</div><div class="edit-area"><textarea id="zh-experience-edit" placeholder="输入工作经历..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">技能专长</h2><div id="zh-skills-display">加载中...</div><div class="edit-area"><textarea id="zh-skills-edit" placeholder="输入技能专长..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">项目经验</h2><div id="zh-projects-display">加载中...</div><div class="edit-area"><textarea id="zh-projects-edit" placeholder="输入项目经验..."></textarea></div></div>
+        <div class="main-content">
+            <header>
+                <button class="edit-btn" id="editBtn">编辑简历</button>
+                <h1>简历系统 - 调试模式</h1>
+                <p class="auth-status" id="authStatus">只读模式</p>
+            </header>
+            <div class="language-toggle">
+                <button class="lang-btn active" data-lang="zh">中文简历</button>
+                <button class="lang-btn" data-lang="en">English Resume</button>
             </div>
-            <div class="resume-display" data-lang="en">
-                <div class="section"><h2 class="section-title">Personal Information</h2><div id="en-personal-display">Loading...</div><div class="edit-area"><textarea id="en-personal-edit" placeholder="Enter personal information..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">Education</h2><div id="en-education-display">Loading...</div><div class="edit-area"><textarea id="en-education-edit" placeholder="Enter education background..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">Work Experience</h2><div id="en-experience-display">Loading...</div><div class="edit-area"><textarea id="en-experience-edit" placeholder="Enter work experience..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">Skills</h2><div id="en-skills-display">Loading...</div><div class="edit-area"><textarea id="en-skills-edit" placeholder="Enter skills..."></textarea></div></div>
-                <div class="section"><h2 class="section-title">Project Experience</h2><div id="en-projects-display">Loading...</div><div class="edit-area"><textarea id="en-projects-edit" placeholder="Enter project experience..."></textarea></div></div>
+            <div class="resume-content">
+                <div class="resume-display active" data-lang="zh">
+                    <div class="section"><h2 class="section-title">个人信息</h2><div id="zh-personal-display">加载中...</div><div class="edit-area"><textarea id="zh-personal-edit" placeholder="输入个人信息..."></textarea></div></div>
+                    <div class="section"><h2 class="section-title">教育背景</h2><div id="zh-education-display">加载中...</div><div class="edit-area"><textarea id="zh-education-edit" placeholder="输入教育背景..."></textarea></div></div>
+                </div>
+                <div class="resume-display" data-lang="en">
+                    <div class="section"><h2 class="section-title">Personal Information</h2><div id="en-personal-display">Loading...</div><div class="edit-area"><textarea id="en-personal-edit" placeholder="Enter personal information..."></textarea></div></div>
+                    <div class="section"><h2 class="section-title">Education</h2><div id="en-education-display">Loading...</div><div class="edit-area"><textarea id="en-education-edit" placeholder="Enter education background..."></textarea></div></div>
+                </div>
+            </div>
+            <div class="edit-controls">
+                <button class="cancel-btn" id="cancelEdit">取消编辑</button>
+                <button class="save-btn" id="saveBtn">保存更改</button>
             </div>
         </div>
-        <div class="edit-controls">
-            <button class="cancel-btn" id="cancelEdit">取消编辑</button>
-            <button class="save-btn" id="saveBtn">保存更改</button>
+        
+        <!-- 调试信息面板 -->
+        <div class="debug-panel">
+            <h3 class="debug-title">系统调试信息</h3>
+            <div class="debug-info" id="debugInfo">
+                等待系统初始化...
+            </div>
+            <button onclick="runDebugTests()" style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">运行诊断测试</button>
         </div>
     </div>
+    
     <div class="modal" id="passwordModal">
         <div class="modal-content">
             <h2>请输入编辑密码</h2>
@@ -80,16 +90,93 @@
             <button class="verify-btn" id="verifyBtn">验证</button>
         </div>
     </div>
+    
     <script>
-        // ==================== 【重要】在这里配置Token ====================
-        const GITHUB_TOKEN = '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';  // ← 替换为你的真实GitHub Token
-        // ==================== 配置结束 ====================
+        // ==================== 调试工具 ====================
+        let debugLog = [];
+        
+        function addDebugMessage(message) {
+            debugLog.push(new Date().toLocaleTimeString() + ': ' + message);
+            const debugInfo = document.getElementById('debugInfo');
+            if (debugInfo) {
+                debugInfo.innerHTML = debugLog.join('<br>');
+                debugInfo.scrollTop = debugInfo.scrollHeight;
+            }
+            console.log('DEBUG:', message);
+        }
+        
+        async function runDebugTests() {
+            addDebugMessage('=== 开始系统诊断 ===');
+            
+            // 测试1: 检查配置
+            addDebugMessage('1. 检查配置...');
+            addDebugMessage(`   GitHub用户: ${GITHUB_USERNAME}`);
+            addDebugMessage(`   仓库名称: ${GITHUB_REPO}`);
+            addDebugMessage(`   Token长度: ${GITHUB_TOKEN.length} 字符`);
+            addDebugMessage(`   密码设置: ${EDIT_PASSWORD}`);
+            
+            // 测试2: 测试GitHub API连接
+            addDebugMessage('2. 测试GitHub API连接...');
+            try {
+                const testResponse = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}`, {
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                addDebugMessage(`   API响应状态: ${testResponse.status} ${testResponse.statusText}`);
+                if (testResponse.ok) {
+                    addDebugMessage('   ✅ GitHub API连接正常');
+                } else {
+                    addDebugMessage(`   ❌ GitHub API连接失败: ${await testResponse.text()}`);
+                }
+            } catch (error) {
+                addDebugMessage(`   ❌ GitHub API连接错误: ${error.message}`);
+            }
+            
+            // 测试3: 测试密码验证
+            addDebugMessage('3. 测试密码验证逻辑...');
+            const testPassword = 'yjm123456';
+            const isValid = verifyPassword(testPassword);
+            addDebugMessage(`   测试密码: ${testPassword}`);
+            addDebugMessage(`   配置密码: ${EDIT_PASSWORD}`);
+            addDebugMessage(`   验证结果: ${isValid ? '✅ 通过' : '❌ 失败'}`);
+            
+            // 测试4: 测试数据文件访问
+            addDebugMessage('4. 测试数据文件访问...');
+            try {
+                const dataResponse = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${DATA_FILE}`, {
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                addDebugMessage(`   数据文件状态: ${dataResponse.status}`);
+                if (dataResponse.ok) {
+                    addDebugMessage('   ✅ 数据文件访问正常');
+                } else {
+                    addDebugMessage(`   ❌ 数据文件访问失败: ${dataResponse.statusText}`);
+                }
+            } catch (error) {
+                addDebugMessage(`   ❌ 数据文件访问错误: ${error.message}`);
+            }
+            
+            addDebugMessage('=== 诊断完成 ===');
+        }
+        
+        // ==================== 配置区域 ====================
+        const GITHUB_TOKEN = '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';  // 你的Token
+        const EDIT_PASSWORD = 'yjm123456';  // 编辑密码
         
         const GITHUB_USERNAME = 'newquick';
         const GITHUB_REPO = 'newquick.github.io';
         const DATA_FILE = 'resume-data.json';
-        const AUTH_FILE = 'resume-auth.txt';
         
+        addDebugMessage('系统初始化完成');
+        addDebugMessage(`仓库: ${GITHUB_USERNAME}/${GITHUB_REPO}`);
+        addDebugMessage(`Token前10位: ${GITHUB_TOKEN.substring(0, 10)}...`);
+        
+        // ==================== 系统变量 ====================
         let isEditMode = false;
         let isAuthenticated = false;
         let currentLang = 'zh';
@@ -105,24 +192,17 @@
         const passwordError = document.getElementById('passwordError');
         const langBtns = document.querySelectorAll('.lang-btn');
         
-        // 【修复】简单密码验证 - 直接比对明文
-        async function verifyPassword(password) {
-            try {
-                const response = await fetch(`https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/main/${AUTH_FILE}`);
-                if (response.ok) {
-                    const storedPassword = (await response.text()).trim();
-                    console.log('输入的密码:', password);
-                    console.log('存储的密码:', storedPassword);
-                    console.log('是否匹配:', password === storedPassword);
-                    return password === storedPassword;
-                }
-            } catch (error) {
-                console.error('获取密码文件失败:', error);
-            }
-            return false;
+        // 密码验证函数
+        function verifyPassword(password) {
+            addDebugMessage(`密码验证: 输入"${password}", 期望"${EDIT_PASSWORD}"`);
+            const result = password === EDIT_PASSWORD;
+            addDebugMessage(`验证结果: ${result}`);
+            return result;
         }
         
+        // 加载简历数据
         async function loadResumeData() {
+            addDebugMessage('开始加载简历数据...');
             try {
                 const response = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${DATA_FILE}`, {
                     headers: {
@@ -130,38 +210,53 @@
                         'Accept': 'application/vnd.github.v3+json'
                     }
                 });
+                
+                addDebugMessage(`API响应状态: ${response.status}`);
+                
                 if (response.ok) {
                     const data = await response.json();
                     const content = atob(data.content);
                     resumeData = JSON.parse(content);
                     updateDisplay();
+                    addDebugMessage('✅ 简历数据加载成功');
                 } else {
+                    addDebugMessage(`❌ 数据加载失败: ${response.statusText}`);
                     resumeData = getDefaultResumeData();
                     updateDisplay();
                 }
             } catch (error) {
-                console.error('加载数据失败:', error);
+                addDebugMessage(`❌ 数据加载错误: ${error.message}`);
                 resumeData = getDefaultResumeData();
                 updateDisplay();
             }
         }
         
+        // 保存简历数据
         async function saveResumeData() {
+            addDebugMessage('开始保存简历数据...');
             try {
+                // 先获取当前文件信息
                 const getResponse = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${DATA_FILE}`, {
                     headers: {
                         'Authorization': `token ${GITHUB_TOKEN}`,
                         'Accept': 'application/vnd.github.v3+json'
                     }
                 });
+                
                 let sha = '';
                 if (getResponse.ok) {
                     const data = await getResponse.json();
                     sha = data.sha;
+                    addDebugMessage('获取到文件SHA');
                 }
+                
                 updateResumeDataFromEdit();
+                
+                // 准备提交
                 const content = btoa(JSON.stringify(resumeData, null, 2));
                 const commitMessage = `Update resume data - ${new Date().toLocaleString()}`;
+                
+                addDebugMessage('正在提交数据到GitHub...');
                 const updateResponse = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${DATA_FILE}`, {
                     method: 'PUT',
                     headers: {
@@ -175,15 +270,18 @@
                         sha: sha || undefined
                     })
                 });
+                
                 if (updateResponse.ok) {
+                    addDebugMessage('✅ 保存成功');
                     alert('保存成功！');
                     exitEditMode();
                 } else {
                     const error = await updateResponse.json();
+                    addDebugMessage(`❌ 保存失败: ${error.message}`);
                     alert('保存失败: ' + (error.message || '未知错误'));
                 }
             } catch (error) {
-                console.error('保存失败:', error);
+                addDebugMessage(`❌ 保存错误: ${error.message}`);
                 alert('保存失败，请检查网络和Token权限');
             }
         }
@@ -192,28 +290,23 @@
             return {
                 zh: {
                     personal: "姓名：XXX\n电话：138-XXXX-XXXX\n邮箱：example@email.com\n地址：北京市海淀区\nGitHub：github.com/username",
-                    education: "2015-2019  XX大学 计算机科学与技术 本科\n主修课程：数据结构、算法设计、操作系统、计算机网络\nGPA：3.8/4.0（专业前10%）",
-                    experience: "2019-至今  XX科技有限公司 软件工程师\n• 负责后端系统开发与维护\n• 参与微服务架构设计\n• 优化系统性能，提升响应速度30%\n\n2018  XX互联网公司 实习生\n• 参与前端页面开发\n• 学习敏捷开发流程",
-                    skills: "• 编程语言：Java, Python, JavaScript\n• 框架：Spring Boot, React, Vue.js\n• 数据库：MySQL, Redis, MongoDB\n• 工具：Git, Docker, Kubernetes\n• 语言：英语六级，日语N2",
-                    projects: "1. 电商平台系统（2022）\n   - 使用Spring Cloud微服务架构\n   - 实现高并发订单处理系统\n   - 日处理订单量达10万+\n\n2. 智能推荐系统（2021）\n   - 基于协同过滤算法\n   - 提升用户点击率25%"
+                    education: "2015-2019  XX大学 计算机科学与技术 本科\n主修课程：数据结构、算法设计、操作系统、计算机网络\nGPA：3.8/4.0（专业前10%）"
                 },
                 en: {
                     personal: "Name: XXX\nPhone: +86 138-XXXX-XXXX\nEmail: example@email.com\nAddress: Haidian District, Beijing\nGitHub: github.com/username",
-                    education: "2015-2019  XX University  Bachelor of Computer Science\nMajor Courses: Data Structures, Algorithm Design, Operating Systems, Computer Networks\nGPA: 3.8/4.0 (Top 10%)",
-                    experience: "2019-Present  XX Technology Co., Ltd.  Software Engineer\n• Responsible for backend system development and maintenance\n• Participated in microservices architecture design\n• Optimized system performance, improved response speed by 30%\n\n2018  XX Internet Company  Intern\n• Participated in frontend page development\n• Learned agile development processes",
-                    skills: "• Programming: Java, Python, JavaScript\n• Frameworks: Spring Boot, React, Vue.js\n• Databases: MySQL, Redis, MongoDB\n• Tools: Git, Docker, Kubernetes\n• Languages: English (CET-6), Japanese (N2)",
-                    projects: "1. E-commerce Platform System (2022)\n   - Built with Spring Cloud microservices architecture\n   - Implemented high-concurrency order processing system\n   - Processed over 100,000 orders daily\n\n2. Intelligent Recommendation System (2021)\n   - Based on collaborative filtering algorithm\n   - Improved user click-through rate by 25%"
+                    education: "2015-2019  XX University  Bachelor of Computer Science\nMajor Courses: Data Structures, Algorithm Design, Operating Systems, Computer Networks\nGPA: 3.8/4.0 (Top 10%)"
                 }
             };
         }
         
         function updateDisplay() {
-            const sections = ['personal', 'education', 'experience', 'skills', 'projects'];
+            const sections = ['personal', 'education'];
             sections.forEach(section => {
                 const zhDisplay = document.getElementById(`zh-${section}-display`);
                 const zhEdit = document.getElementById(`zh-${section}-edit`);
                 const enDisplay = document.getElementById(`en-${section}-display`);
                 const enEdit = document.getElementById(`en-${section}-edit`);
+                
                 if (zhDisplay && resumeData.zh && resumeData.zh[section]) {
                     zhDisplay.innerHTML = resumeData.zh[section].replace(/\n/g, '<br>');
                 }
@@ -230,10 +323,11 @@
         }
         
         function updateResumeDataFromEdit() {
-            const sections = ['personal', 'education', 'experience', 'skills', 'projects'];
+            const sections = ['personal', 'education'];
             sections.forEach(section => {
                 const zhEdit = document.getElementById(`zh-${section}-edit`);
                 const enEdit = document.getElementById(`en-${section}-edit`);
+                
                 if (zhEdit) {
                     if (!resumeData.zh) resumeData.zh = {};
                     resumeData.zh[section] = zhEdit.value;
@@ -246,6 +340,7 @@
         }
         
         function enterEditMode() {
+            addDebugMessage('进入编辑模式');
             isEditMode = true;
             document.body.classList.add('edit-mode');
             authStatus.textContent = '编辑模式';
@@ -253,6 +348,7 @@
         }
         
         function exitEditMode() {
+            addDebugMessage('退出编辑模式');
             isEditMode = false;
             document.body.classList.remove('edit-mode');
             authStatus.textContent = '只读模式';
@@ -278,8 +374,11 @@
             });
         }
         
+        // 事件监听
         editBtn.addEventListener('click', () => {
+            addDebugMessage('点击编辑按钮');
             if (!isAuthenticated) {
+                addDebugMessage('需要密码验证，显示密码输入框');
                 passwordModal.style.display = 'flex';
                 passwordInput.value = '';
                 passwordError.style.display = 'none';
@@ -294,17 +393,23 @@
         
         verifyBtn.addEventListener('click', async () => {
             const password = passwordInput.value;
+            addDebugMessage(`验证按钮点击，输入密码: ${password ? '有输入' : '无输入'}`);
+            
             if (!password) {
                 passwordError.textContent = '请输入密码';
                 passwordError.style.display = 'block';
+                addDebugMessage('密码输入为空');
                 return;
             }
-            const isValid = await verifyPassword(password);
+            
+            const isValid = verifyPassword(password);
             if (isValid) {
+                addDebugMessage('✅ 密码验证成功');
                 isAuthenticated = true;
                 passwordModal.style.display = 'none';
                 enterEditMode();
             } else {
+                addDebugMessage('❌ 密码验证失败');
                 passwordError.textContent = '密码错误，请重试';
                 passwordError.style.display = 'block';
                 passwordInput.value = '';
@@ -320,7 +425,11 @@
             btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
         });
         
-        document.addEventListener('DOMContentLoaded', loadResumeData);
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            addDebugMessage('页面加载完成，开始初始化');
+            loadResumeData();
+        });
         
         passwordModal.addEventListener('click', (e) => {
             if (e.target === passwordModal) passwordModal.style.display = 'none';
