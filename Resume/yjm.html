@@ -5,12 +5,690 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人简历/Resume</title>
     <style>
-        /* ... 保持原有的CSS样式不变 ... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .resume-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #4a6fa5 0%, #166088 100%);
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(74, 111, 165, 0.2);
+        }
+        
+        .resume-title {
+            font-size: 2.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .resume-title:empty:before {
+            content: "点击编辑简历标题";
+            opacity: 0.7;
+            font-style: italic;
+        }
+        
+        .resume-title[contenteditable="true"]:focus {
+            outline: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .resume-subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            font-weight: 300;
+            min-height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .resume-subtitle:empty:before {
+            content: "点击编辑英文标题";
+            opacity: 0.7;
+            font-style: italic;
+        }
+        
+        .resume-subtitle[contenteditable="true"]:focus {
+            outline: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .resume-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .resume-sidebar {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+        
+        .resume-main {
+            flex: 2;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+        
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .avatar-container {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 20px;
+            border: 5px solid #5aa9e6;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .avatar-container:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 20px rgba(90, 169, 230, 0.3);
+        }
+        
+        #avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        
+        .avatar-placeholder {
+            font-size: 4rem;
+            color: #adb5bd;
+        }
+        
+        .avatar-upload-text {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .resume-module {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+        
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .module-title {
+            font-size: 1.6rem;
+            color: #4a6fa5;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+        
+        .module-title:before {
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: #5aa9e6;
+        }
+        
+        .module-content {
+            line-height: 1.8;
+        }
+        
+        .bilingual-field {
+            margin-bottom: 15px;
+        }
+        
+        .chinese-field {
+            font-size: 1.05rem;
+            color: #333;
+            margin-bottom: 8px;
+            min-height: 30px;
+            cursor: text;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+        
+        .english-field {
+            font-size: 1rem;
+            color: #666;
+            font-style: italic;
+            min-height: 28px;
+            cursor: text;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            border-left: 3px solid #e9ecef;
+            padding-left: 15px;
+        }
+        
+        .chinese-field[contenteditable="true"]:focus,
+        .english-field[contenteditable="true"]:focus {
+            outline: 2px solid #5aa9e6;
+            background-color: rgba(90, 169, 230, 0.05);
+        }
+        
+        .chinese-field:empty:before {
+            content: "点击输入中文内容";
+            color: #999;
+            font-style: italic;
+        }
+        
+        .english-field:empty:before {
+            content: "点击输入英文内容";
+            color: #999;
+            font-style: italic;
+        }
+        
+        .control-panel {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            min-width: 140px;
+            justify-content: center;
+        }
+        
+        .btn:before {
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4a6fa5 0%, #166088 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(74, 111, 165, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .password-modal.active {
+            display: flex;
+        }
+        
+        .password-box {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 16px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .password-input:focus {
+            border-color: #5aa9e6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(90, 169, 230, 0.2);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.95rem;
+        }
+        
+        .drag-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #888;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .drag-hint:before {
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-right: 5px;
+        }
+        
+        .resume-module:hover .drag-hint {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .resume-wrapper {
+                flex-direction: column;
+            }
+            
+            .resume-sidebar, .resume-main {
+                width: 100%;
+            }
+            
+            .resume-title {
+                font-size: 2.2rem;
+            }
+            
+            .resume-subtitle {
+                font-size: 1.3rem;
+            }
+            
+            .avatar-container {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .module-title {
+                font-size: 1.4rem;
+            }
+            
+            .control-panel {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        @media print {
+            .control-panel, .drag-hint {
+                display: none !important;
+            }
+            
+            .resume-sidebar, .resume-main {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .resume-header {
+                background: #4a6fa5 !important;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            
+            .chinese-field, .english-field {
+                padding: 0;
+            }
+        }
+        
+        .dragging {
+            opacity: 0.7;
+            transform: rotate(2deg);
+        }
+        
+        .drop-zone {
+            border: 2px dashed #5aa9e6;
+            background-color: rgba(90, 169, 230, 0.05);
+        }
+        
+        .status-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+            color: #666;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-saving {
+            background-color: #f39c12;
+            animation: pulse 1s infinite;
+        }
+        
+        .status-saved {
+            background-color: #2ecc71;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* 图标使用Unicode字符 */
+        .fa-user:before { content: "👤"; }
+        .fa-address-card:before { content: "📇"; }
+        .fa-tools:before { content: "🔧"; }
+        .fa-language:before { content: "🌐"; }
+        .fa-briefcase:before { content: "💼"; }
+        .fa-graduation-cap:before { content: "🎓"; }
+        .fa-project-diagram:before { content: "📊"; }
+        .fa-print:before { content: "🖨️"; }
+        .fa-edit:before { content: "✏️"; }
+        .fa-save:before { content: "💾"; }
+        .fa-user-circle:before { content: "👤"; }
+        .fa-arrows-alt:before { content: "↔️"; }
+        .fa-lock:before { content: "🔒"; }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- ... 保持原有的HTML结构不变 ... -->
+        <div class="status-bar" id="statusBar">
+            <span class="status-indicator" id="statusIndicator"></span>
+            <span id="statusText">就绪</span>
+        </div>
+        
+        <div class="resume-header">
+            <div class="resume-title" id="resumeTitle" contenteditable="false">张明的简历</div>
+            <div class="resume-subtitle" id="resumeSubtitle" contenteditable="false">Zhang Ming's Resume</div>
+        </div>
+        
+        <div class="resume-wrapper">
+            <div class="resume-sidebar" id="sidebar">
+                <div class="avatar-section">
+                    <div class="avatar-container" id="avatarContainer">
+                        <img id="avatar" src="" alt="个人头像">
+                        <div class="avatar-placeholder">👤</div>
+                    </div>
+                    <div class="avatar-upload-text">点击上传头像</div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="resume-module" id="contactModule">
+                    <div class="module-header">
+                        <h2 class="module-title">📇 联系方式 / Contact</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="contact-ch-phone">电话：138-0000-0000</div>
+                            <div class="english-field" contenteditable="false" data-field="contact-en-phone">Phone: 138-0000-0000</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="contact-ch-email">邮箱：example@email.com</div>
+                            <div class="english-field" contenteditable="false" data-field="contact-en-email">Email: example@email.com</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="contact-ch-address">地址：北京市朝阳区</div>
+                            <div class="english-field" contenteditable="false" data-field="contact-en-address">Address: Chaoyang District, Beijing</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-module" id="skillsModule">
+                    <div class="module-header">
+                        <h2 class="module-title">🔧 专业技能 / Skills</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="skills-ch-1">• 网页设计与开发 (HTML5, CSS3, JavaScript)</div>
+                            <div class="english-field" contenteditable="false" data-field="skills-en-1">• Web Design & Development (HTML5, CSS3, JavaScript)</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="skills-ch-2">• 前端框架 (React, Vue.js)</div>
+                            <div class="english-field" contenteditable="false" data-field="skills-en-2">• Frontend Frameworks (React, Vue.js)</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="skills-ch-3">• UI/UX 设计</div>
+                            <div class="english-field" contenteditable="false" data-field="skills-en-3">• UI/UX Design</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-module" id="languageModule">
+                    <div class="module-header">
+                        <h2 class="module-title">🌐 语言能力 / Languages</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="lang-ch-1">• 中文 (母语)</div>
+                            <div class="english-field" contenteditable="false" data-field="lang-en-1">• Chinese (Native)</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="lang-ch-2">• 英语 (流利，CET-6)</div>
+                            <div class="english-field" contenteditable="false" data-field="lang-en-2">• English (Fluent, CET-6)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resume-main" id="mainContent">
+                <div class="resume-module" id="personalModule">
+                    <div class="module-header">
+                        <h2 class="module-title">👤 个人信息 / Personal Information</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="personal-ch-name">姓名：张明</div>
+                            <div class="english-field" contenteditable="false" data-field="personal-en-name">Name: Zhang Ming</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="personal-ch-position">职位：前端开发工程师 | 5年经验</div>
+                            <div class="english-field" contenteditable="false" data-field="personal-en-position">Position: Frontend Developer | 5 Years Experience</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="personal-ch-summary">专注于创建美观、高效的用户界面，拥有丰富的跨平台开发经验，致力于通过技术提升用户体验。</div>
+                            <div class="english-field" contenteditable="false" data-field="personal-en-summary">Focused on creating beautiful and efficient user interfaces with extensive cross-platform development experience, committed to enhancing user experience through technology.</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-module" id="experienceModule">
+                    <div class="module-header">
+                        <h2 class="module-title">💼 工作经历 / Work Experience</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="exp-ch-1">高级前端开发工程师 | ABC科技有限公司 | 2020年3月 - 至今</div>
+                            <div class="english-field" contenteditable="false" data-field="exp-en-1">Senior Frontend Developer | ABC Technology Co., Ltd. | Mar 2020 - Present</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="exp-ch-2">• 负责公司核心产品的界面开发与优化</div>
+                            <div class="english-field" contenteditable="false" data-field="exp-en-2">• Responsible for interface development and optimization of core company products</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="exp-ch-3">• 带领5人前端团队完成多个大型项目</div>
+                            <div class="english-field" contenteditable="false" data-field="exp-en-3">• Led a 5-person frontend team to complete multiple large-scale projects</div>
+                        </div>
+                        <div style="height: 20px;"></div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="exp-ch-4">前端开发工程师 | XYZ网络公司 | 2018年6月 - 2020年2月</div>
+                            <div class="english-field" contenteditable="false" data-field="exp-en-4">Frontend Developer | XYZ Network Company | Jun 2018 - Feb 2020</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="exp-ch-5">• 参与公司官网和内部管理系统的开发</div>
+                            <div class="english-field" contenteditable="false" data-field="exp-en-5">• Participated in the development of company website and internal management systems</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-module" id="educationModule">
+                    <div class="module-header">
+                        <h2 class="module-title">🎓 教育背景 / Education</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="edu-ch-1">计算机科学与技术 | 硕士 | 清华大学 | 2015年9月 - 2018年6月</div>
+                            <div class="english-field" contenteditable="false" data-field="edu-en-1">Computer Science and Technology | Master | Tsinghua University | Sep 2015 - Jun 2018</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="edu-ch-2">• 主修课程：Web技术、人机交互、数据结构</div>
+                            <div class="english-field" contenteditable="false" data-field="edu-en-2">• Major Courses: Web Technology, Human-Computer Interaction, Data Structures</div>
+                        </div>
+                        <div style="height: 20px;"></div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="edu-ch-3">软件工程 | 学士 | 北京大学 | 2011年9月 - 2015年6月</div>
+                            <div class="english-field" contenteditable="false" data-field="edu-en-3">Software Engineering | Bachelor | Peking University | Sep 2011 - Jun 2015</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-module" id="projectModule">
+                    <div class="module-header">
+                        <h2 class="module-title">📊 项目经验 / Project Experience</h2>
+                        <span class="drag-hint">↔️ 拖拽调整位置</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="proj-ch-1">企业级电商平台前端开发 | 2021年3月 - 2021年12月</div>
+                            <div class="english-field" contenteditable="false" data-field="proj-en-1">Enterprise E-commerce Platform Frontend Development | Mar 2021 - Dec 2021</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="proj-ch-2">• 使用React+TypeScript开发前端界面</div>
+                            <div class="english-field" contenteditable="false" data-field="proj-en-2">• Developed frontend interfaces using React + TypeScript</div>
+                        </div>
+                        <div style="height: 20px;"></div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="proj-ch-3">移动端医疗预约APP | 2020年5月 - 2020年11月</div>
+                            <div class="english-field" contenteditable="false" data-field="proj-en-3">Mobile Medical Appointment APP | May 2020 - Nov 2020</div>
+                        </div>
+                        <div class="bilingual-field">
+                            <div class="chinese-field" contenteditable="false" data-field="proj-ch-4">• 基于Vue.js开发医疗预约应用</div>
+                            <div class="english-field" contenteditable="false" data-field="proj-en-4">• Developed medical appointment application based on Vue.js</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <button class="btn btn-secondary" id="printBtn">🖨️ 打印简历</button>
+            <button class="btn btn-primary" id="editBtn">✏️ 编辑简历</button>
+        </div>
+        
+        <div class="password-modal" id="passwordModal">
+            <div class="password-box">
+                <h3 style="color: #4a6fa5; margin-bottom: 15px;">🔒 请输入编辑密码</h3>
+                <input type="password" class="password-input" id="passwordInput" placeholder="请输入密码">
+                <button class="btn btn-primary" id="submitPassword" style="margin-top: 10px;">确认</button>
+                <div class="error-message" id="passwordError">密码错误</div>
+                <div style="margin-top: 15px; font-size: 0.85rem; color: #666;">
+                    提示：请多关照！
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -213,72 +891,50 @@
                 });
             };
             
-            reader.onerror = function() {
-                updateStatus('图片加载失败', 'saved');
-                alert('图片加载失败，请重试');
-            };
-            
             reader.readAsDataURL(file);
         }
         
-        // 压缩图片
+        // 压缩图片 - 修复版
         function compressImage(dataUrl, maxWidth, maxHeight, quality, callback) {
             const img = new Image();
             img.src = dataUrl;
             
             img.onload = function() {
-                try {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-                    
-                    // 计算缩放比例
-                    if (width > maxWidth || height > maxHeight) {
-                        const ratio = Math.min(maxWidth / width, maxHeight / height);
-                        width *= ratio;
-                        height *= ratio;
-                    }
-                    
-                    // 确保尺寸至少为1px
-                    width = Math.max(1, Math.floor(width));
-                    height = Math.max(1, Math.floor(height));
-                    
-                    canvas.width = width;
-                    canvas.height = height;
-                    
-                    const ctx = canvas.getContext('2d');
-                    
-                    // 设置白色背景
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, width, height);
-                    
-                    // 绘制图片
-                    ctx.drawImage(img, 0, 0, width, height);
-                    
-                    // 转换为JPEG格式以减小文件大小
-                    let compressedDataUrl;
-                    try {
-                        compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-                    } catch (e) {
-                        // 如果JPEG失败，尝试PNG
-                        compressedDataUrl = canvas.toDataURL('image/png');
-                    }
-                    
-                    // 确保回调被调用
-                    if (callback && typeof callback === 'function') {
-                        callback(compressedDataUrl);
-                    }
-                } catch (error) {
-                    console.error('图片压缩失败:', error);
-                    // 如果压缩失败，直接使用原始图片
-                    if (callback && typeof callback === 'function') {
-                        callback(dataUrl);
-                    }
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                
+                // 计算缩放比例
+                if (width > maxWidth || height > maxHeight) {
+                    const ratio = Math.min(maxWidth / width, maxHeight / height);
+                    width *= ratio;
+                    height *= ratio;
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                
+                const ctx = canvas.getContext('2d');
+                
+                // 设置白色背景
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+                
+                // 绘制图片
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // 转换为JPEG格式以减小文件大小
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                
+                // 确保回调被执行
+                if (callback && typeof callback === 'function') {
+                    callback(compressedDataUrl);
                 }
             };
             
             img.onerror = function() {
                 console.error('图片加载失败');
+                // 如果图片加载失败，直接使用原始数据
                 if (callback && typeof callback === 'function') {
                     callback(dataUrl);
                 }
